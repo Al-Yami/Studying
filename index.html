@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E %3Cdefs%3E %3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E %3Cstop offset=%220%22 stop-color=%22%235eea84%22/%3E %3Cstop offset=%221%22 stop-color=%22%2330d158%22/%3E %3C/linearGradient%3E %3C/defs%3E %3Cg transform=%22translate%28256 256%29 scale%281.32%29 translate%28-256 -256%29%22%3E %3Ccircle cx=%22256%22 cy=%22256%22 r=%22148%22 fill=%22none%22 stroke=%22%23808080%22 stroke-opacity=%22.3%22 stroke-width=%2244%22/%3E %3Ccircle cx=%22256%22 cy=%22256%22 r=%22148%22 fill=%22none%22 stroke=%22url%28%23g%29%22 stroke-width=%2244%22 stroke-linecap=%22round%22 stroke-dasharray=%22697 931%22 transform=%22rotate%28-90 256 256%29%22/%3E %3Cpath d=%22M192 262l45 45 85-98%22 fill=%22none%22 stroke=%22url%28%23g%29%22 stroke-width=%2244%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E %3C/g%3E %3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>متابعة المذاكرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A minimal Arabic daily study tracker for two subjects, Verbal (لفظي) and Quantitative (كمي), in IBM Plex Sans Arabic. Each card has a completion checkmark, today’s lesson counter with plus and minus buttons, and a lifetime total. A flame icon shows the streak, greyed out until both subjects are done for the day. A monthly calendar marks the days studied.">
+<style>
+:root{--bg:#fff;--surface:#f5f5f7;--line:rgba(0,0,0,.08);--text:#1d1d1f;--muted:#86868b;--accent:#34c759;--btn:#e8e8ed;color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font:100%/1.6 "IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#0c0c0d;--line:rgba(255,255,255,.07);--text:#e6e6e8;--muted:#7a7a80;--accent:#30d158;--btn:#171718;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#0c0c0d;--line:rgba(255,255,255,.07);--text:#e6e6e8;--muted:#7a7a80;--accent:#30d158;--btn:#171718;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{height:100%}body{min-height:100%}
+body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:1.5rem;overflow-x:hidden;transition:padding .45s cubic-bezier(.32,.72,0,1)}
+main{width:100%;max-width:44rem;transition:transform .45s cubic-bezier(.32,.72,0,1)}
+header{margin-bottom:2rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.icon-btn{width:2.75rem;height:2.75rem;flex:none;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);transition:transform .1s ease-out,background .2s}
+.icon-btn svg{width:1.35rem;height:1.35rem}.icon-btn:active{transform:scale(.92)}
+h1{font-size:clamp(2rem,5vw,2.75rem);line-height:1.08;font-weight:700}
+.date{color:var(--muted);font-size:1.0625rem;margin-top:.25rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:34rem){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1.375rem;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+.top{display:flex;justify-content:space-between;align-items:center}
+.name{font-size:1.75rem;font-weight:600}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.check{width:3.25rem;height:3.25rem;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:background .25s,border-color .25s,transform .1s ease-out}
+.check svg{width:1.5rem;height:1.5rem;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s ease}
+.check[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.check[aria-pressed="true"] svg{stroke-dashoffset:0}
+.check:active,.step:active{transform:scale(.92)}
+.label{color:var(--muted);font-size:.875rem}
+.count{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.step{flex:0 0 2.25rem;width:2.25rem;height:2.25rem;aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--btn);font-size:1.25rem;line-height:1;transition:transform .1s ease-out,opacity .2s}
+.step:disabled{opacity:.35;cursor:default}
+input{font:inherit;font-size:3rem;font-weight:600;letter-spacing:-.025em;line-height:1;width:100%;min-width:0;text-align:center;background:none;border:0;color:var(--text);border-radius:.5rem;font-variant-numeric:tabular-nums;-moz-appearance:textfield;direction:ltr}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}
+input:focus{outline:none;background:var(--btn)}
+.life{color:var(--muted);font-size:.875rem;border-top:1px solid var(--line);padding-top:1rem}
+.streak{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--line);border-radius:1.375rem;transition:background .5s,border-color .5s;position:relative;isolation:isolate;overflow:hidden}
+.streak.lit{background:linear-gradient(to left,rgba(255,149,0,.18),transparent 65%),var(--surface);border-color:rgba(255,149,0,.4)}
+.streak-fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s}
+.streak.lit .streak-fx{opacity:1}
+.ring{width:4.5rem;height:4.5rem;flex:none;border-radius:50%;display:grid;place-items:center;position:relative;isolation:isolate;background:conic-gradient(#ff9500 var(--p,0%),var(--btn) 0)}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--surface);z-index:-1}
+.flame{width:2.25rem;height:2.25rem;filter:grayscale(1);opacity:.4;transform-origin:50% 90%;transition:filter .5s,opacity .5s}
+.streak.lit .flame{filter:drop-shadow(0 0 8px rgba(255,149,0,.7));opacity:1;animation:flicker 1.8s ease-in-out infinite alternate}
+@keyframes flicker{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.12) rotate(3deg)}}
+.info{flex:1;min-width:9rem}
+.big{display:flex;align-items:baseline;gap:.4rem;line-height:1.1}
+.big b{font-size:2.75rem;font-weight:700;font-variant-numeric:tabular-nums}
+.big span{font-size:1.125rem;font-weight:600}
+.streak.lit .big b{color:#ff9500}
+.hint{color:var(--muted);font-size:.875rem}
+.week{display:flex;gap:.4rem;margin-inline:auto}
+.wk{display:grid;justify-items:center;gap:.3rem;color:var(--muted);font-size:.75rem}
+.wk i{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--btn)}
+.wk.half i{background:transparent;box-shadow:inset 0 0 0 2px #ff9500}
+.wk.full i{background:#ff9500}
+.wk.now{color:var(--text);font-weight:700}
+.cal{position:fixed;top:0;bottom:0;left:0;z-index:20;width:50vw;overflow-y:auto;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 1.5rem) clamp(1rem,3vw,2.5rem) calc(env(safe-area-inset-bottom,0px) + 1.5rem);transform:translateX(-102%);visibility:hidden;transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}
+.cal.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.32,.72,0,1)}
+.scrim{display:none}
+html.cal-on body{padding-left:calc(50vw + 1.5rem)}
+@media (max-width:70rem){html.cal-on .grid{grid-template-columns:1fr}}
+.panel-x{display:none}
+@media (max-width:64rem){
+  .cal{width:100%;max-width:none;border-right:0;transform:translateY(24px);opacity:0;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s .45s}
+  .cal.open{transform:none;opacity:1;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease}
+  html.cal-on body{padding-left:1.5rem;overflow:hidden}
+  .scrim.open{display:none}
+  .panel-x{display:grid}
+}
+/* ---- side panels: calendar + timer share one structure, one control set, one accent ---- */
+.cal>*{width:100%;max-width:34rem;margin-inline:auto;flex-shrink:0}
+.drawer-top{display:flex;justify-content:space-between;align-items:center}
+.drawer-title{font-size:1.75rem;font-weight:700;line-height:1.2}
+.panel-body{min-width:0;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:1.5rem;padding-block:1.5rem}
+.panel-body>*{flex-shrink:0}
+.cal button{transition:transform .1s ease-out,background .25s,box-shadow .25s,opacity .2s}
+.cal button:not(:disabled):active{transform:scale(.95)}
+/* control row (same height in both panels) */
+.cal-head{display:flex;justify-content:space-between;align-items:center;min-height:2.75rem}
+.cal-title{font-size:1.25rem;font-weight:600}
+.nav{width:2.75rem;height:2.75rem;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--text)}
+.nav:disabled{opacity:.35;cursor:default}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:.25rem;background:var(--btn);border-radius:2rem}
+.seg button{height:2.25rem;border-radius:2rem;font-size:.9375rem}
+.seg button[aria-pressed="true"]{background:var(--bg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* calendar grid */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(.25rem,.8vw,.6rem) .25rem;text-align:center}
+.wd{color:var(--muted);font-size:.875rem;padding-bottom:.35rem}
+.d{width:100%;max-width:max(2rem,min(4.25rem,calc((100vh - 31rem)/6)));aspect-ratio:1;margin:auto;display:grid;place-items:center;border-radius:50%;font-size:clamp(.9375rem,1.4vw,1.2rem);font-variant-numeric:tabular-nums}
+.d.half{box-shadow:inset 0 0 0 2px var(--accent)}
+.d.full{background:var(--accent);color:#fff;font-weight:600}
+.d.today:not(.full):not(.half){box-shadow:inset 0 0 0 1.5px var(--muted)}
+.d.today.full{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent)}
+.d.future{opacity:.35}
+button.d{padding:0}
+button.d:disabled{cursor:default}
+button.d:not(:disabled):not(.full):hover{background:var(--btn)}
+.d.sel{outline:2px solid var(--text);outline-offset:3px}
+.legend{display:flex;gap:1.25rem;justify-content:center;color:var(--muted);font-size:.875rem}
+.dot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-inline-end:.4rem;vertical-align:middle}
+.dot.full{background:var(--accent)}.dot.half{box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* grouped rows (calendar day detail + timer options) */
+.group{background:var(--bg);border:1px solid var(--line);border-radius:1.25rem;padding:0 1.25rem}
+.group>*{padding-block:.8rem}
+.group>*+*{border-top:1px solid var(--line)}
+.detail h3{font-size:1rem;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:1rem}
+.row span,.none{color:var(--muted)}
+.row .ok{color:var(--accent);font-weight:600}
+/* timer */
+.actions{display:flex;gap:.6rem}
+#tmOpen{display:flex;align-items:center;justify-content:center;gap:.4rem;width:auto;min-width:2.75rem;padding:0 .65rem;border-radius:2rem}
+#tmMini{direction:ltr;font-weight:600;font-variant-numeric:tabular-nums}
+#tmMini:empty{display:none}
+#tmOpen.on{color:var(--accent);border-color:var(--accent)}
+.clock{text-align:center;display:grid;gap:1rem;padding-block:1rem}
+/* dial clock */
+#tmTime{direction:ltr;width:clamp(15rem,calc(100dvh - 30rem),32rem);max-width:100%;margin-inline:auto;font-variant-numeric:tabular-nums}
+#tmTime svg{display:block;width:100%;height:auto;overflow:visible}
+.d-bz{fill:var(--btn)}.d-fc{fill:var(--bg)}.d-tr{fill:var(--surface);stroke:var(--line)}.d-hub{fill:var(--bg);stroke:var(--line)}
+#dTk{stroke:var(--text);stroke-linecap:round}#dTk line{transition:opacity .15s}
+#dNm text{fill:var(--muted);font-size:11px;font-weight:500}
+#dW{fill:var(--accent)}#dH{stroke:var(--bg);stroke-width:3;stroke-linecap:round}#dD{fill:var(--bg);stroke:var(--accent);stroke-width:2.5}
+#tmText{fill:var(--text);font-size:36px;font-weight:700}
+#tmTime.done #tmText{fill:var(--accent)}
+#tmTime{position:relative}
+#tmTime.edit{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#tmTime.edit:focus-visible{outline:2px solid var(--text);outline-offset:4px;border-radius:50%}
+#tmTime.drag{cursor:grabbing}
+#tmTime.edit:hover #dD,#tmTime.drag #dD{stroke-width:4.5}
+#dD{transition:stroke-width .15s}
+#tmTime.done::before,#tmTime.done::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none;animation:tmRipple 2.8s cubic-bezier(.2,.7,.3,1) 4}
+#tmTime.done::after{animation-delay:1.4s}
+#tmTime.done #tmText{animation:tmBreathe 2.8s ease-in-out infinite}
+@keyframes tmRipple{0%{transform:scale(.48);opacity:.85}100%{transform:scale(1);opacity:0}}
+@keyframes tmBreathe{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){#tmTime.done::before,#tmTime.done::after,#tmTime.done #tmText{animation:none}}
+#tmFs{position:fixed;inset:0;z-index:40;background:transparent;display:flex;visibility:hidden;pointer-events:none;transition:background .45s ease,visibility 0s .5s;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;padding:calc(env(safe-area-inset-top,0px) + 1rem) 1.5rem calc(env(safe-area-inset-bottom,0px) + 1.5rem)}
+#tmFs.open{visibility:visible;pointer-events:auto;background:var(--bg);transition:background .45s ease}
+#tmFs.open.closing{background:transparent;pointer-events:none}
+#tmFs:fullscreen::backdrop{background:var(--bg)}
+#tmFs .fs-x,#tmFs .fs-amb,#tmFs #fsState,#tmFs .acts{opacity:0;transition:opacity .3s ease}
+#tmFs.open .fs-x,#tmFs.open .fs-amb,#tmFs.open #fsState,#tmFs.open .acts{opacity:1;transition-delay:.15s}
+#tmFs.open.closing .fs-x,#tmFs.open.closing .fs-amb,#tmFs.open.closing #fsState,#tmFs.open.closing .acts{opacity:0;transition-delay:0s}
+#tmFs .fs-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 1rem);inset-inline-end:1rem}
+#tmFs #tmTime{width:min(92vw,calc(100dvh - 12rem));max-width:none}
+#tmFs #fsState{color:var(--muted);font-size:1.125rem;text-align:center}
+#tmFs .acts{width:100%;max-width:26rem}
+#fsGo{background:var(--accent);color:#fff}
+.drawer-top .icon-btn{background:var(--btn)}
+#tmState{color:var(--muted);font-size:.9375rem;margin-top:-.5rem}
+.bar{direction:ltr;height:.5rem;border-radius:1rem;background:var(--btn);overflow:hidden}
+.bar i{display:block;height:100%;width:var(--p,0%);background:var(--accent);border-radius:inherit;transition:width .25s linear}
+.hms{display:flex;gap:.4rem;direction:ltr;min-width:0}.hms label{min-width:0;width:2.75rem}
+.hms label{display:grid;justify-items:center;gap:.2rem;font-size:.75rem;color:var(--muted)}
+#tmOpts{display:grid;gap:1.5rem}
+#tmOpts[hidden]{display:none}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem}.chips button{min-width:0}
+.chips button{height:2.5rem;border-radius:2rem;background:var(--btn);font-size:.9375rem}
+.chips button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+.opt{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:1rem}
+.opt input[type=number]{width:100%;font-size:1rem;font-weight:600;padding:.4rem;background:var(--btn);border-radius:.6rem}
+.opt input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:3rem;height:1.875rem;border-radius:2rem;background:var(--btn);position:relative;cursor:pointer;transition:background .25s}
+.opt input[type=checkbox]::after{content:"";position:absolute;top:.1875rem;left:.1875rem;width:1.5rem;height:1.5rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.opt input[type=checkbox]:checked{background:var(--accent)}
+.opt input[type=checkbox]:checked::after{transform:translateX(1.125rem)}
+.opt input[type=checkbox]:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:.75rem}
+.acts button{height:3.25rem;border-radius:2rem;background:var(--btn);font-size:1.0625rem;font-weight:600}
+#tmGo{background:var(--accent);color:#fff}
+/* compact timer panel */
+.tm-box{gap:.9rem;padding-block:.25rem}
+.tm-box .seg button{height:2rem;font-size:.875rem}
+.tm-box .clock{padding-block:0;gap:.5rem}
+.tm-box #tmState{margin-top:0;font-size:.875rem}
+#tm>*{max-width:38rem}
+#tm #tmTime{width:clamp(13rem,calc(100dvh - 22rem),40rem);transition:width .35s cubic-bezier(.32,.72,0,1)}
+#tm.focus #tmTime{width:clamp(13rem,calc(100dvh - 13rem),42rem)}
+.tm-box #tmOpts{gap:.65rem}
+.tm-box .chips button{height:2.25rem;font-size:.875rem}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.tm-box .hms{gap:.6rem}
+.tm-box .hms label{display:flex;flex-direction:row;align-items:center;gap:.3rem;width:auto;font-size:.75rem;color:var(--muted)}
+.tm-box .hms input{width:2.75rem;height:2.25rem;padding:0;border:0;border-radius:.6rem;background:var(--btn);color:var(--text);font:inherit;font-size:.9375rem;font-weight:600;text-align:center}
+.snd{position:relative;flex:none;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--btn);display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.snd input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.snd:has(input:checked){color:var(--accent)}
+.snd .off{display:none}.snd:has(input:not(:checked)) .on{display:none}.snd:has(input:not(:checked)) .off{display:block}
+.snd:has(input:focus-visible){outline:2px solid var(--text);outline-offset:2px}
+.tm-box .acts button{height:2.75rem;font-size:1rem}
+.tm-box .acts button:last-child{background:none;color:var(--muted);font-weight:500}
+.tm-box button:disabled,.tm-box input:disabled{opacity:.4;cursor:default}
+/* minimal chrome: the dial is the hero, everything else recedes */
+#tm .drawer-title{font-size:1rem;font-weight:500;color:var(--muted);transition:opacity .3s}
+#tm .drawer-top .icon-btn{width:2.25rem;height:2.25rem;background:none;border-color:transparent;color:var(--muted)}
+#tm .drawer-top .icon-btn svg{width:1.1rem;height:1.1rem}
+.tm-box .seg{align-self:center;display:flex;gap:.25rem;padding:0;background:none;transition:opacity .3s}
+.tm-box .seg button{height:2rem;padding:0 .9rem;color:var(--muted)}
+.tm-box .seg button[aria-pressed="true"]{background:var(--btn);color:var(--text);box-shadow:none;font-weight:500}
+#tm.run .seg,#tm.run .drawer-title{opacity:0;pointer-events:none}
+.tm-box .chips{gap:.25rem}
+.tm-box .chips button{background:none;color:var(--muted);height:2rem;font-size:.875rem}
+.tm-box .chips button[aria-pressed="true"]{background:var(--btn);color:var(--text);font-weight:600}
+.tm-box .hms input{background:none;border:1px solid var(--line);color:var(--muted)}
+.snd{background:none;border:1px solid var(--line)}
+#tm #tmState{color:var(--muted);font-size:.875rem}
+/* strokes so the quiet controls still read as buttons */
+#tm{--stroke:color-mix(in srgb,var(--text) 24%,transparent)}
+.tm-box .chips button,.tm-box .seg button,.tm-box .acts button:last-child,#tm .drawer-top .icon-btn,.snd{border:1px solid var(--stroke)}
+.tm-box .hms input{border:1px solid var(--stroke)}
+.tm-box .chips button[aria-pressed="true"],.tm-box .seg button[aria-pressed="true"]{border-color:var(--text)}
+#tm .drawer-top .icon-btn{color:var(--text)}
+.tm-box .acts button:last-child{color:var(--text)}
+.snd:has(input:checked){border-color:var(--accent)}
+.tm-box button:disabled{border-color:var(--line)}
+/* breathing room: spread the controls out instead of stacking them */
+.tm-box{gap:1.75rem;padding-block:1rem}
+.tm-box .clock{gap:1rem}
+.tm-box #tmOpts{gap:1.25rem}
+.tm-box .chips{gap:.5rem}
+.tm-box .chips button{height:2.5rem}
+.tm-box .mini-row{gap:1rem}
+.tm-box .hms{gap:1rem}
+.tm-box .acts{gap:1rem;margin-top:.25rem}
+.tm-box .acts button{height:3.25rem}
+#tm #tmTime{width:clamp(13rem,calc(100dvh - 28rem),38rem)}
+#tm.focus #tmTime{width:clamp(13rem,calc(100dvh - 17rem),42rem)}
+/* centering + responsive: dial is capped by BOTH the panel width and the screen height */
+.tm-box .clock{grid-template-columns:minmax(0,1fr);justify-items:center}
+#tm #tmTime{width:clamp(11rem,min(100%,calc(100dvh - 28rem)),38rem)}
+#tm.focus #tmTime{width:clamp(11rem,min(100%,calc(100dvh - 21rem)),42rem)}
+.tm-box .mini-row{flex-wrap:wrap;justify-content:space-between;row-gap:.75rem}
+@media (max-height:46rem){
+  .tm-box{gap:1rem;padding-block:.5rem}
+  .opts-in{gap:.75rem}
+  .tm-box .chips button{height:2.25rem}
+  .tm-box .acts button{height:2.75rem}
+  #tm #tmTime{width:clamp(9rem,min(100%,calc(100dvh - 21rem)),38rem)}
+  #tm.focus #tmTime{width:clamp(9rem,min(100%,calc(100dvh - 15rem)),42rem)}
+}
+@media (max-width:24rem){.tm-box .hms{gap:.5rem}.tm-box .chips{gap:.3rem}}
+/* smooth state changes: options collapse in step with the dial resize, and the panel never flashes a scrollbar */
+#tm{scrollbar-width:none}#tm::-webkit-scrollbar{display:none}
+.tm-box #tmOpts{display:grid;gap:0;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.32,.72,0,1),margin .35s cubic-bezier(.32,.72,0,1),opacity .25s}
+.tm-box #tmOpts.off{grid-template-rows:0fr;margin-block:-.875rem;opacity:0;pointer-events:none}
+.opts-in{min-height:0;overflow:hidden;display:grid;gap:1.25rem;padding:2px;margin:-2px}
+/* more air between rows (one variable drives every gap so the collapse animation stays exact) */
+.tm-box{--g:2.25rem;gap:var(--g)}
+.tm-box #tmOpts.off{margin-block:calc(var(--g) / -2)}
+.opts-in{gap:1.5rem}
+.tm-box .hms{gap:1.25rem}
+.tm-box .acts{margin-top:0}
+#tm #tmTime{width:clamp(11rem,min(100%,calc(100dvh - 30rem)),38rem)}
+#tm.focus #tmTime{width:clamp(11rem,min(100%,calc(100dvh - 23rem)),42rem)}
+@media (max-height:46rem){
+  .tm-box{--g:1rem}
+  .opts-in{gap:.75rem}
+  .tm-box .hms{gap:.75rem}
+  #tm #tmTime{width:clamp(9rem,min(100%,calc(100dvh - 21rem)),38rem)}
+  #tm.focus #tmTime{width:clamp(9rem,min(100%,calc(100dvh - 15rem)),42rem)}
+}
+/* ---- calendar: same language as the clock (muted chrome, stroked buttons, a bezeled face, the month as the hero) ---- */
+#cal{--stroke:color-mix(in srgb,var(--text) 24%,transparent)}
+#cal>*{max-width:38rem}
+#cal .drawer-title{font-size:1rem;font-weight:500;color:var(--muted)}
+#cal .panel-body{--g:2.25rem;gap:var(--g);padding-block:1rem}
+#cal .cal-head{gap:1rem}
+#cal .cal-title{flex:1;text-align:center;font-size:clamp(1.75rem,3.2vw,2.5rem);font-weight:700;letter-spacing:-.02em}
+#cal .nav{width:2.5rem;height:2.5rem;background:none;border:1px solid var(--stroke);color:var(--text)}
+#cal .nav:disabled{border-color:var(--line)}
+/* the month grid is the "dial": black face, bezel ring, muted numerals */
+#cal .days{background:var(--bg);border:1px solid var(--line);border-radius:2rem;padding:1.25rem 1rem;margin:.75rem auto;width:calc(100% - 1.5rem);box-shadow:0 0 0 .75rem var(--btn)}
+#cal .wd{font-size:.8125rem;font-weight:500;padding-bottom:.5rem}
+#cal .d{color:var(--muted);font-weight:600;box-shadow:inset 0 0 0 1px var(--line);max-width:max(2rem,min(4.25rem,calc((100dvh - 38rem)/6)))}
+#cal button.d:not(:disabled):not(.full):hover{background:var(--btn);color:var(--text)}
+#cal .d.future{box-shadow:none}
+#cal .d.half{color:var(--text);box-shadow:inset 0 0 0 2px var(--accent)}
+#cal .d.full{color:#fff;background:var(--accent);box-shadow:none}
+#cal .d.today{color:var(--text);box-shadow:inset 0 0 0 2px var(--text)}
+#cal .d.today.half{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
+#cal .d.today.full{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
+#cal .d.sel{outline:2px solid var(--text);outline-offset:3px}
+#cal .detail.group{background:none;border:1px solid var(--stroke);border-radius:1.5rem}
+#cal .legend{gap:1.5rem;font-size:.8125rem}
+@media (max-height:46rem){
+  #cal .panel-body{--g:1.25rem;padding-block:.5rem}
+  #cal .d{max-width:max(1.75rem,min(4.25rem,calc((100dvh - 30rem)/6)))}
+}
+/* fullscreen timer: WebGL shader background (layered, slowly drifting ripples) */
+#fsBg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+#tmFs.open #fsBg{opacity:.4}
+#tmFs.open.run #fsBg{opacity:.5}
+#tmFs.open.closing #fsBg{opacity:0;transition-duration:.4s}
+/* grain: fine animated film grain over the shader */
+#tmFs::after{content:"";position:absolute;inset:-12%;z-index:-1;pointer-events:none;background:var(--text);opacity:0;transition:opacity 1.2s ease;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 0 -.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-size:220px 220px;mask-size:220px 220px}
+#tmFs::after{will-change:transform}
+#tmFs.open::after{opacity:.12;animation:fsGrain 60s ease-in-out infinite alternate}
+#tmFs.open.closing::after{opacity:0;transition-duration:.4s}
+@keyframes fsGrain{from{transform:translate3d(0,0,0)}to{transform:translate3d(-7%,5%,0)}}
+@media (prefers-reduced-motion:reduce){#tmFs.open::after{animation:none}}
+/* ambient sounds */
+.dt-actions{position:relative;display:flex;gap:.5rem}
+#tmFs .fs-amb{position:absolute;top:calc(env(safe-area-inset-top,0px) + 1rem);inset-inline-end:calc(1rem + 2.75rem + .5rem)}
+#ambBtn.on,#tm .drawer-top #ambBtn.on,#tmFs .fs-amb.on{color:var(--accent);border-color:var(--accent)}
+.amb-menu{position:absolute;z-index:30;top:calc(100% + .5rem);inset-inline-end:0;width:15rem;padding:.5rem;display:grid;gap:.125rem;background:var(--surface);border:1px solid var(--line);border-radius:1.25rem;box-shadow:0 12px 32px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.97);transform-origin:top left;transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1),visibility 0s .3s}
+.amb-menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1)}
+#tmFs>.amb-menu{top:calc(env(safe-area-inset-top,0px) + 1rem + 2.75rem + .5rem);inset-inline-end:1rem}
+.amb-opt{display:flex;align-items:center;justify-content:space-between;width:100%;height:2.5rem;padding:0 .75rem;border-radius:.75rem;background:none;color:var(--text);font-size:.9375rem;text-align:start}
+.amb-opt:hover{background:var(--btn)}
+.amb-opt i{width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .2s}
+.amb-opt[aria-checked="true"]{font-weight:600}.amb-opt[aria-checked="true"] i{opacity:1}
+.amb-vol-row{display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem .25rem;color:var(--muted);border-top:1px solid var(--line);margin-top:.25rem}
+.amb-vol{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:1.5rem;padding:0;margin:0;background:none;border-radius:0;font-size:1rem;cursor:pointer}
+.amb-vol:focus{background:none;outline:none}
+.amb-vol::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--btn)}
+.amb-vol::-moz-range-track{height:4px;border-radius:2px;background:var(--btn)}
+.amb-vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--text);border:0}
+.amb-vol::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text);border:0}
+.amb-vol:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:opacity .2s!important}.streak.lit .flame{animation:none}.check:active,.step:active{transform:none}.cal button:not(:disabled):active{transform:none}}
+
+#mus{position:fixed;z-index:45;visibility:visible;pointer-events:none;right:1rem;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem)}
+#musBtn{pointer-events:auto;width:2.75rem;height:2.75rem;background:var(--surface);border:1px solid var(--line);color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#musBtn.on{color:var(--accent);border-color:var(--accent)}
+#musCard{position:absolute;right:0;bottom:3.5rem;width:min(27rem,calc(100vw - 2rem));max-height:calc(100dvh - 6.5rem);overflow-y:auto;padding:1.125rem;display:grid;gap:1rem;background:var(--surface);border:1px solid var(--line);border-radius:1.25rem;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(8px) scale(.97);transform-origin:bottom right;transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1)}
+#musCard.open{opacity:1;pointer-events:auto;transform:none}
+#musRow{display:flex;gap:.625rem}
+#musIn{flex:1;min-width:0;height:2.75rem;padding:0 .75rem;border-radius:.75rem;border:1px solid var(--line);background:var(--btn);color:var(--text);font-size:1rem;direction:ltr;text-align:left}
+#musGo{height:2.75rem;padding:0 1.25rem;border-radius:.75rem;background:var(--accent);color:#fff;font-weight:600}
+#musChips{display:flex;align-items:flex-start;gap:.625rem}
+#musPre{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:.5rem}
+#musChips button,#musStop{height:2.25rem;padding:0 1rem;border-radius:1.125rem;background:var(--btn);color:var(--text);font-size:.875rem}
+#musChips #musStop{flex:none;width:2.25rem;height:2.25rem;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--muted);transition:color .2s}
+#musChips #musStop:hover{color:var(--text)}
+#musStop svg{display:block}
+#musBox iframe{display:block;width:100%;border:0;border-radius:.75rem;color-scheme:dark}
+#musBox:empty{display:none}
+#musMsg{margin:0;padding-top:.25rem;font-size:.8125rem;line-height:1.7;color:var(--muted)}#musMsg a{color:var(--accent)}
+#musAmb{display:grid;gap:.75rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.mus-h{margin:0;font-size:.8125rem;color:var(--muted)}
+.mus-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.mus-chip{height:2.25rem;padding:0 1rem;border-radius:1.125rem;background:var(--btn);color:var(--text);font-size:.875rem;transition:background .2s}
+.mus-chip[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+.mus-vol{display:flex;align-items:center;gap:.75rem;color:var(--muted)}
+#tmFs.open #mus{top:calc(env(safe-area-inset-top,0px) + 1rem + 2.75rem + .5rem);bottom:auto;right:auto;inset-inline-end:1rem}
+#tmFs.open #mus #musBtn{display:none}
+#tmFs.open #mus #musCard{top:0;bottom:auto;right:auto;inset-inline-end:0;transform-origin:top right}
+.eq{display:none;align-items:center;justify-content:center;gap:2.5px;height:1.1rem}
+.eq i{display:block;width:2.5px;height:100%;border-radius:2px;background:currentColor;transform:scaleY(.3);animation:eq 1.4s ease-in-out infinite}
+.eq i:nth-child(2){animation-duration:1.8s;animation-delay:-.5s}
+.eq i:nth-child(3){animation-duration:1.15s;animation-delay:-.9s}
+.eq i:nth-child(4){animation-duration:1.6s;animation-delay:-.2s}
+@keyframes eq{0%,100%{transform:scaleY(.3)}30%{transform:scaleY(.9)}62%{transform:scaleY(.5)}}
+#musBtn.on>svg,#fsMus.on>svg{display:none}
+#musBtn.on .eq,#fsMus.on .eq{display:flex}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none;transform:scaleY(.6)}}
+/* the status line exists twice (panel + fullscreen): show only one at a time so it never appears to jump */
+#tm #tmState{transition:opacity .25s ease}
+html.fs-on #tm #tmState{opacity:0;transition-duration:.12s}
+/* music button lives in the timer panel header, next to fullscreen + close */
+#tmMus.on{color:var(--accent);border-color:var(--accent)}
+html.tm-on #musBtn{display:none}
+html.tm-on #mus{top:calc(env(safe-area-inset-top,0px) + 1.5rem + 2.75rem + .5rem);bottom:auto;right:auto;inset-inline-end:clamp(1rem,3vw,2.5rem)}
+html.tm-on #mus #musCard{top:0;bottom:auto;right:auto;inset-inline-end:0;transform-origin:top right;max-height:calc(100dvh - 8rem)}
+/* hide every scrollbar (page, panels, menus); scrolling itself still works */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
+html{overflow-x:hidden}
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1 id="greet">أهلاً</h1><p class="date" id="date"></p></div><div class="actions"><button class="icon-btn" id="tmOpen" aria-label="المؤقت" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.8h5"/></svg><span id="tmMini"></span></button><button class="icon-btn" id="calOpen" aria-label="التقويم" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div></header>
+  <div class="grid" id="grid"></div>
+  <section class="streak" id="streak" aria-label="السلسلة">
+    <div class="ring"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff9500" d="M12 2.5c.4 3-1.2 4.8-2.8 6.6C7.6 10.9 6 12.7 6 15.5 6 19 8.7 21.5 12 21.5s6-2.5 6-6c0-2.4-1.1-4.2-2.3-5.6-.3 1.3-1 2.3-2 2.8.4-3.5-.6-7.2-1.7-10.2z"/><path fill="#ffcc00" d="M12 21.5c-1.9 0-3.2-1.3-3.2-3.1 0-1.7 1.1-2.8 2.2-4 .3 1 .9 1.6 1.6 1.9.1-1.2.5-2.2 1.2-3 1.1 1.3 1.9 2.7 1.9 4.6 0 2-1.6 3.6-3.7 3.6z"/></svg></div>
+    <div class="info"><p class="big"><b id="sNum">0</b><span id="sUnit">يوم</span></p><p class="hint" id="sHint"></p></div>
+    <div class="week" id="sWeek"></div>
+  </section>
+  <div class="scrim" id="scrim"></div>
+  <section class="cal" id="tm" aria-label="المؤقت" aria-hidden="true"><div class="drawer-top"><span class="drawer-title">المؤقت</span><div class="dt-actions"><button type="button" class="icon-btn" id="tmMus" aria-label="الموسيقى" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button type="button" class="icon-btn" id="tmFsBtn" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="icon-btn panel-x" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="panel-body tm-box">
+    <div class="seg"><button type="button" data-mode="down">مؤقت</button><button type="button" data-mode="up">ساعة إيقاف</button></div>
+    <div class="clock"><div id="tmTime" role="timer"><svg viewBox="0 0 240 240" aria-hidden="true"><circle class="d-bz" cx="120" cy="120" r="117"/><circle class="d-fc" cx="120" cy="120" r="110"/><g id="dTk"></g><g id="dNm"></g><circle class="d-tr" cx="120" cy="120" r="76"/><path id="dW"/><line id="dH"/><circle id="dD" r="5"/><circle class="d-hub" cx="120" cy="120" r="58"/><text id="tmText" x="120" y="121" text-anchor="middle" dominant-baseline="central">25:00</text></svg></div><p id="tmState"></p></div>
+    <div id="tmOpts"><div class="opts-in">
+      <div class="chips"><button type="button" data-min="5">5 د</button><button type="button" data-min="15">15 د</button><button type="button" data-min="25">25 د</button><button type="button" data-min="45">45 د</button><button type="button" data-min="60">60 د</button></div>
+      <div class="mini-row"><div class="hms"><label><input type="number" id="tmH" min="0" inputmode="numeric">ساعة</label><label><input type="number" id="tmM" min="0" inputmode="numeric">دقيقة</label><label><input type="number" id="tmS" min="0" inputmode="numeric">ثانية</label></div><label class="snd" aria-label="صوت عند الانتهاء"><input type="checkbox" id="tmSound"><svg class="on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg><svg class="off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></label></div>
+    </div></div>
+    <div class="acts"><button type="button" id="tmGo"></button><button type="button" id="tmReset">إعادة</button></div>
+  </div></section>
+  <section class="cal" id="cal" aria-label="تقويم المذاكرة" aria-hidden="true"><div class="drawer-top"><span class="drawer-title">التقويم</span><button type="button" class="icon-btn panel-x" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="panel-body"><div class="cal-head"><button class="nav" id="calPrev" aria-label="الشهر السابق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><span class="cal-title" id="calTitle"></span><button class="nav" id="calNext" aria-label="الشهر التالي"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <div class="days" id="calDays"></div>
+  <div class="detail group" id="calDetail" aria-live="polite"></div>
+  <div class="legend"><span><i class="dot full"></i>المادتان</span><span><i class="dot half"></i>مادة واحدة</span></div></div></section>
+</main>
+<div id="tmFs" role="dialog" aria-label="المؤقت بملء الشاشة" aria-hidden="true"><button type="button" class="icon-btn fs-x" id="fsX" aria-label="إغلاق ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="icon-btn fs-amb" id="fsMus" aria-label="الموسيقى والأصوات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><p id="fsState"></p><div class="acts"><button type="button" id="fsGo"></button><button type="button" id="fsReset">إعادة</button></div>
+<div id="mus"><button type="button" class="icon-btn" id="musBtn" aria-label="الموسيقى" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+<div id="musCard" inert><div id="musRow"><input id="musIn" type="text" inputmode="url" placeholder="الصق رابط Spotify أو YouTube أو SoundCloud" aria-label="رابط الموسيقى"><button type="button" id="musGo">تشغيل</button></div>
+<div id="musChips"><div id="musPre"><button type="button" data-u="https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn">لوفي</button><button type="button" data-u="https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO">بيانو هادئ</button><button type="button" data-u="https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ">تركيز عميق</button><button type="button" data-u="https://www.youtube.com/watch?v=jfKfPfyJRdk">لوفي مباشر</button></div><button type="button" id="musStop" aria-label="إيقاف الموسيقى" title="إيقاف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="musBox"></div><p id="musMsg">ابحث عن أغنية في <a href="https://open.spotify.com/search" target="_blank" rel="noopener">Spotify</a> أو <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a> ثم انسخ رابطها والصقه هنا.</p></div></div>
+</div>
+<script>
+/* ---------- logic (pure) ---------- */
+const SUBJECTS=[{id:'v',name:'لفظي'},{id:'q',name:'كمي'}];
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; // local date, not UTC
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const emptyDay=()=>({v:{done:false,n:0},q:{done:false,n:0}});
+const success=day=>!!(day&&day.v.done&&day.q.done);
+function lifetime(days,id){let t=0;for(const k in days)t+=days[k][id].n;return t}
+// Walk every calendar day from first record to today. One miss is forgiven; two in a row reset.
+function streaks(days,today){
+  const keys=Object.keys(days).sort();let cur=0,best=0,miss=0;
+  if(!keys.length)return{cur,best};
+  for(let d=parse(keys[0]);keyOf(d)<=today;d.setDate(d.getDate()+1)){
+    const k=keyOf(d);
+    if(success(days[k])){cur++;miss=0;best=Math.max(best,cur)}
+    else if(k!==today){miss++;if(miss>=2)cur=0} // today isn't over yet
+  }
+  return{cur,best};
+}
+/* ---------- storage ---------- */
+const KEY='studyTracker.v1';
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)return s}catch(e){}return{days:{},longest:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+let state=load(),today;
+function sync(){ // ensures exactly one record for today and refreshes derived values
+  today=keyOf(new Date());
+  if(!state.days[today])state.days[today]=emptyDay();
+  const s=streaks(state.days,today);
+  state.current=s.cur;state.longest=Math.max(state.longest||0,s.best);state.lastActive=today;
+  save();
+}
+/* ---------- UI ---------- */
+const grid=document.getElementById('grid');
+grid.innerHTML=SUBJECTS.map(s=>`<section class="card" data-id="${s.id}">
+  <div class="top"><h2 class="name">${s.name}</h2>
+  <button class="check" aria-label="إنهاء ${s.name}" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+  <div><p class="label">دروس اليوم</p><div class="count">
+  <button class="step" data-d="-1" aria-label="إنقاص">−</button>
+  <input type="number" inputmode="numeric" min="0" step="1" aria-label="عدد دروس اليوم">
+  <button class="step" data-d="1" aria-label="زيادة">+</button></div></div>
+  <p class="life"></p></section>`).join('');
+function setCount(id,n){n=Math.max(0,Math.floor(Number(n)||0));state.days[today][id].n=n;sync();render()}
+grid.addEventListener('click',e=>{
+  const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id;sync();
+  if(e.target.closest('.check')){const s=state.days[today][id];s.done=!s.done;sync();render()}
+  const st=e.target.closest('.step');if(st)setCount(id,state.days[today][id].n+Number(st.dataset.d));
+});
+grid.addEventListener('change',e=>{if(e.target.matches('input')){sync();setCount(e.target.closest('.card').dataset.id,e.target.value)}});
+grid.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
+// time-based greetings: always match the time of day, and refresh when the period changes
+const GREET_PERIODS=[
+  [0,4,['لسا صاحي يا أحمد؟','سهران يا أحمد، لا تنسى ترتاح','هدوء الليل يساعد على التركيز يا أحمد','ما شاء الله، سهرة مثمرة يا أحمد']],
+  [4,6,['بكّرت يا أحمد، بداية موفقة','الفجر بركة يا أحمد','صباح الخير يا أحمد، يوم مبكر وحلو']],
+  [6,12,['صباح الخير يا أحمد','صباح النور يا أحمد','صباحك سعيد يا أحمد','يوم جديد وبداية جديدة يا أحمد']],
+  [12,15,['ظهرك سعيد يا أحمد','طاب يومك يا أحمد','كيف يومك لين الحين يا أحمد؟']],
+  [15,18,['عصرك سعيد يا أحمد','مساك الله بالخير يا أحمد','كمّل عصريتك بإنجاز يا أحمد']],
+  [18,22,['مساء الخير يا أحمد','مساء النور يا أحمد','مساك سعيد يا أحمد','وش أنجزت اليوم يا أحمد؟']],
+  [22,24,['ليلتك سعيدة يا أحمد','ختّم يومك بإنجاز يا أحمد','آخر دروس اليوم يا أحمد، وبعدها ترتاح']]
+];
+let gPeriod=-1,gText='';
+function greeting(h){
+  const i=GREET_PERIODS.findIndex(p=>h>=p[0]&&h<p[1]);
+  if(i===gPeriod&&gText)return gText;
+  const pool=GREET_PERIODS[i][2];let last='',t;
+  try{last=localStorage.getItem('greetLast')||''}catch(e){}
+  do{t=pool[Math.floor(Math.random()*pool.length)]}while(t===last&&pool.length>1);
+  try{localStorage.setItem('greetLast',t)}catch(e){}
+  gPeriod=i;gText=t;return t;
+}
+function render(){
+  const now=new Date(),h=now.getHours();
+  document.getElementById('greet').textContent=greeting(h);
+  document.getElementById('date').textContent=now.toLocaleDateString('ar-u-ca-gregory-nu-latn',{weekday:'long',month:'long',day:'numeric'});
+  for(const card of grid.children){
+    const id=card.dataset.id,d=state.days[today][id],inp=card.querySelector('input');
+    card.querySelector('.check').setAttribute('aria-pressed',d.done);
+    if(document.activeElement!==inp)inp.value=d.n;
+    card.querySelector('[data-d="-1"]').disabled=d.n===0;
+    const t=lifetime(state.days,id);card.querySelector('.life').textContent=`إجمالي الدروس: ${t}`;
+  }
+  const c=state.current;
+  renderStreak();
+  renderCal();
+}
+function renderStreak(){
+  const day=state.days[today],c=state.current,done=SUBJECTS.filter(s=>day[s.id].done).length;
+  const box=document.getElementById('streak');
+  box.classList.toggle('lit',done===2);box.style.setProperty('--p',done*50+'%');
+  document.getElementById('sNum').textContent=c;
+  document.getElementById('sUnit').textContent=c>=3&&c<=10?'أيام متتالية':'يوم متتالي';
+  const hint=done===2?'أحسنت، أنهيت المادتين اليوم':done===1?'باقي مادة واحدة لتشتعل الشعلة':'أكمل المادتين لتشتعل الشعلة';
+  document.getElementById('sHint').textContent=hint+(state.longest>c?` (أفضل سلسلة: ${state.longest})`:'');
+  let h='';
+  for(let i=6;i>=0;i--){
+    const d=parse(today);d.setDate(d.getDate()-i);
+    const r=state.days[keyOf(d)],k=success(r)?'full':r&&(r.v.done||r.q.done)?'half':'';
+    h+=`<span class="wk ${k}${i?'':' now'}"><i></i>${['ح','ن','ث','ر','خ','ج','س'][d.getDay()]}</span>`;
+  }
+  document.getElementById('sWeek').innerHTML=h;
+}
+let calOff=0,sel=null;
+function renderCal(){
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth()-calOff,m=new Date(y,mo,1);
+  const first=Object.keys(state.days).sort()[0]||today;
+  const focused=document.activeElement&&document.activeElement.dataset.k;
+  document.getElementById('calTitle').textContent=m.toLocaleDateString('ar-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
+  document.getElementById('calNext').disabled=calOff===0;
+  document.getElementById('calPrev').disabled=keyOf(m)<=first.slice(0,8)+'01';
+  let h=['ح','ن','ث','ر','خ','ج','س'].map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span>'.repeat(m.getDay());
+  const n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  for(let i=1;i<=n;i++){
+    const k=keyOf(new Date(m.getFullYear(),m.getMonth(),i)),d=state.days[k];
+    const c=success(d)?'full':d&&(d.v.done||d.q.done)?'half':'';
+    h+=`<button type="button" class="d ${c}${k===today?' today':''}${k>today?' future':''}${k===sel?' sel':''}" data-k="${k}" aria-pressed="${k===sel}"${k>today?' disabled':''}>${i}</button>`;
+  }
+  document.getElementById('calDays').innerHTML=h;
+  if(focused){const f=document.querySelector(`[data-k="${focused}"]`);if(f)f.focus()}
+  renderDetail();
+}
+function renderDetail(){
+  const box=document.getElementById('calDetail');box.hidden=!sel;if(!sel)return;
+  const d=state.days[sel],title=parse(sel).toLocaleDateString('ar-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+  const any=d&&SUBJECTS.some(s=>d[s.id].done||d[s.id].n);
+  box.innerHTML=`<h3>${title}</h3>`+(any
+    ?SUBJECTS.map(s=>`<div class="row"><b>${s.name}</b><span>عدد الدروس: ${d[s.id].n}</span><span class="${d[s.id].done?'ok':''}">${d[s.id].done?'✓ مكتملة':'غير مكتملة'}</span></div>`).join('')
+    :`<p class="none">${sel===today?'لم تسجّل أي مذاكرة اليوم بعد':'لا توجد مذاكرة مسجّلة في هذا اليوم'}</p>`);
+}
+document.getElementById('calDays').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){sel=b.dataset.k;renderCal()}});
+document.getElementById('calPrev').onclick=()=>{calOff++;sel=null;renderCal()};
+document.getElementById('calNext').onclick=()=>{if(calOff>0){calOff--;sel=null;renderCal()}};
+const calBox=document.getElementById('cal'),scrim=document.getElementById('scrim'),calBtn=document.getElementById('calOpen');
+const tmBox=document.getElementById('tm'),tmBtn=document.getElementById('tmOpen');
+function setPanel(open){
+  for(const[box,btn]of[[calBox,calBtn],[tmBox,tmBtn]]){
+    const o=box===open;box.classList.toggle('open',o);box.setAttribute('aria-hidden',!o);btn.setAttribute('aria-expanded',o);
+  }
+  document.documentElement.classList.toggle('cal-on',!!open);document.documentElement.classList.toggle('tm-on',open===tmBox);scrim.classList.toggle('open',!!open);
+  if(open!==tmBox&&window.musClose)window.musClose();
+  if(open===calBox){calOff=0;sel=today;renderCal()}
+}
+calBtn.onclick=()=>setPanel(calBox.classList.contains('open')?null:calBox);
+document.querySelectorAll('.panel-x').forEach(b=>b.onclick=()=>setPanel(null));
+scrim.onclick=()=>setPanel(null);
+document.addEventListener('click',e=>{
+  const path=e.composedPath();
+  if(document.querySelector('.cal.open')&&![calBox,calBtn,tmBox,tmBtn,document.getElementById('tmFs'),document.getElementById('mus')].some(el=>path.includes(el)))setPanel(null);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(amb&&amb.closeMenus())return;if($('tmFs').classList.contains('open'))fsClose();else setPanel(null)}});
+/* ---------- timer ---------- */
+const TKEY='studyTimer.v1';
+let T={mode:'down',secs:1500,sound:true,run:false,start:0,acc:0,done:false},audio;
+try{Object.assign(T,JSON.parse(localStorage.getItem(TKEY)))}catch(e){}
+if(T.mins){T.secs=T.mins*60;delete T.mins}
+const $=id=>document.getElementById(id),dlg=tmBox;
+const saveT=()=>{try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}};
+const elapsed=()=>T.acc+(T.run?Date.now()-T.start:0);
+function clock(sec){const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60;return(h?h+':'+pad(m):pad(m))+':'+pad(sec%60)}
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dTicks=[];
+(function(){let tk='',nm='';for(let i=0;i<60;i++){const a=i*Math.PI/30,sn=Math.sin(a),cs=Math.cos(a),r1=i%5?101:96;
+  tk+=`<line x1="${120+r1*sn}" y1="${120-r1*cs}" x2="${120+106*sn}" y2="${120-106*cs}" stroke-width="${i%5?1.2:2.4}"/>`;
+  if(i%5===0)nm+=`<text x="${120+86*sn}" y="${120-86*cs+4}" text-anchor="middle">${i}</text>`}
+  $('dTk').innerHTML=tk;$('dNm').innerHTML=nm;dTicks.push(...$('dTk').children)})();
+// 60-minute face: wedge = time left (countdown) or time elapsed (stopwatch)
+function dialRender(sec){
+  const f=Math.min(Math.max(sec,0)/3600,1),a=f*2*Math.PI,sn=Math.sin(a),cs=Math.cos(a),R=76,on=f>0&&f<.9999;
+  $('dW').setAttribute('d',f<=0?'':f>=.9999?'M120 44A76 76 0 1 1 119.99 44Z':`M120 120L120 44A76 76 0 ${f>.5?1:0} 1 ${120+R*sn} ${120-R*cs}Z`);
+  const h=$('dH'),d=$('dD');h.style.display=d.style.display=on?'':'none';
+  if(on){h.setAttribute('x1',120+58*sn);h.setAttribute('y1',120-58*cs);h.setAttribute('x2',120+R*sn);h.setAttribute('y2',120-R*cs);d.setAttribute('cx',120+R*sn);d.setAttribute('cy',120-R*cs)}
+  dTicks.forEach((t,i)=>{const o=i*60<=sec?1:.22;if(t._o!==o){t._o=o;t.style.opacity=o}});
+}
+const exactSec=()=>{const e=elapsed();return T.mode==='down'?Math.max(0,(T.secs*1000-e)/1000):e/1000};
+let raf=0;
+function dialLoop(){raf=0;if(!T.run||!tmBox.classList.contains('open')||reduceMotion())return;dialRender(exactSec());raf=requestAnimationFrame(dialLoop)}
+function setDial(text){
+  const t=$('tmText');t.textContent=text;t.style.fontSize=text.length>5?'24px':'';
+  dialRender(exactSec());
+  if(T.run&&!raf&&tmBox.classList.contains('open')&&!reduceMotion())raf=requestAnimationFrame(dialLoop);
+}
+const fsBox=$('tmFs'),clockBox=document.querySelector('#tm .clock');let wl,fsBusy=false;
+const lockWake=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(e){}};
+const releaseWake=()=>{try{wl&&wl.release()}catch(e){}wl=null};
+const EASE='cubic-bezier(.32,.72,0,1)';
+const stopAnims=el=>el.getAnimations().forEach(x=>x.cancel());
+const toPanel=el=>clockBox.insertBefore(el,$('tmState')),toFs=el=>fsBox.insertBefore(el,$('fsState'));
+var fsBg=(()=>{
+  let cv,gl,u={},raf=0,last=0,tt=0,run=false,energy=.55,target=.55,left=1,ok=null;
+  const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}';
+  const FS=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform float uT;uniform float uE;uniform float uP;uniform vec3 uBg;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
+// time left (1 -> 0) picks the colour: green, yellow, orange, red
+vec3 status(float p){
+  vec3 g=vec3(0.19,0.82,0.35);vec3 y=vec3(1.0,0.80,0.16);vec3 o=vec3(1.0,0.50,0.08);vec3 r=vec3(1.0,0.22,0.20);
+  vec3 c=r;
+  c=mix(c,o,smoothstep(0.05,0.20,p));
+  c=mix(c,y,smoothstep(0.20,0.45,p));
+  c=mix(c,g,smoothstep(0.45,0.70,p));
+  return c;
+}
+vec3 ramp(float s,vec3 c){
+  vec3 deep=c*0.30;vec3 hi=mix(c,vec3(1.0),0.55);vec3 core=mix(c,vec3(1.0),0.88);
+  vec3 col=uBg;
+  col=mix(col,deep,smoothstep(0.0,0.30,s));
+  col=mix(col,c,smoothstep(0.25,0.50,s));
+  col=mix(col,hi,smoothstep(0.50,0.75,s));
+  col=mix(col,core,smoothstep(0.82,1.0,s));
+  return col;
+}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  float asp=uRes.x/uRes.y;
+  float r=length(uv)/length(vec2(0.5*asp,0.5));
+  float t=uT;
+  vec2 p=uv;
+  p.x+=0.10*sin(p.y*2.3+t*0.18)+0.05*sin(p.y*5.0-t*0.27);
+  p.y+=0.10*(noise(p*1.8+vec2(t*0.05,0.0))-0.5);
+  float d=length(p);
+  float ph=d*6.0-t*0.04+0.35*noise(p*2.4+vec2(0.0,t*0.04));
+  float v=fract(ph);
+  float tri=1.0-abs(2.0*v-1.0);
+  float mask=smoothstep(0.55,1.05,r);
+  float s=pow(tri,1.25)*(0.30+0.70*mask);
+  vec3 col=ramp(s,status(uP));
+  col=mix(uBg,col,mask*uE);
+  gl_FragColor=vec4(col,1.0);
+}`;
+  function init(){
+    if(ok!==null)return ok;
+    try{
+      cv=document.createElement('canvas');cv.id='fsBg';cv.setAttribute('aria-hidden','true');
+      gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+      if(!gl)throw 0;
+      const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
+      const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+      if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw 0;
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const l=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+      ['uRes','uT','uE','uP','uBg'].forEach(n=>u[n]=gl.getUniformLocation(pr,n));
+      fsBox.insertBefore(cv,fsBox.firstChild);
+      ok=true;
+    }catch(e){ok=false;if(cv)cv.remove()}
+    return ok;
+  }
+  const pctLeft=()=>{try{if(T.done)return 1;return T.mode==='down'&&T.secs>0?Math.min(1,Math.max(0,exactSec()/T.secs)):1}catch(e){return 1}}; // share of time left (stopwatch stays green)
+  function size(){ // render at half resolution: the shader is all soft gradients, so it stays smooth and cheap
+    const k=.5*Math.min(window.devicePixelRatio||1,2),w=Math.max(2,Math.round(innerWidth*k)),h=Math.max(2,Math.round(innerHeight*k));
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+  }
+  function frame(now){
+    raf=0;if(!run)return;
+    const dt=Math.min(.1,(now-last)/1000);last=now;
+    energy+=(target-energy)*Math.min(1,dt*1.2);
+    tt+=dt*(.8+.5*energy);
+    left+=(pctLeft()-left)*Math.min(1,dt*2.5);
+    size();
+    gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform1f(u.uT,tt);gl.uniform1f(u.uE,energy);gl.uniform1f(u.uP,left);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    if(!reduceMotion())raf=requestAnimationFrame(frame);
+  }
+  return{
+    start(){
+      if(!init())return;
+      const m=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0];
+      gl.uniform3f(u.uBg,m[0]/255,m[1]/255,m[2]/255);   // dark or light theme background
+      run=true;left=pctLeft();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    },
+    stop(){run=false;cancelAnimationFrame(raf);raf=0},
+    energy(v){target=v}
+  };
+})();
+// The dial is one shared element: it is measured in both places and animated between them (FLIP).
+function fsOpen(){
+  if(fsBusy||fsBox.classList.contains('open'))return;
+  fsBusy=true;
+  const el=$('tmTime');stopAnims(el);
+  const a=el.getBoundingClientRect(),ch=clockBox.getBoundingClientRect().height;
+  let started=false;
+  const go=()=>{
+    if(started)return;started=true;
+    clockBox.style.minHeight=ch+'px';            // keep the panel's layout steady behind the overlay
+    toFs(el);
+    document.documentElement.classList.add('fs-on');fsBox.classList.add('open');fsBox.setAttribute('aria-hidden','false');
+    lockWake();drawT();fsBg.start();
+    const b=el.getBoundingClientRect();
+    if(!reduceMotion()&&a.width&&b.width){
+      const dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2);
+      el.animate([{transform:`translate(${dx}px,${dy}px) scale(${a.width/b.width})`},{transform:'none'}],{duration:520,easing:EASE});
+    }
+    fsBusy=false;
+  };
+  // wait for the browser's own fullscreen resize to settle so the dial doesn't jump mid-animation
+  try{const r=fsBox.requestFullscreen&&fsBox.requestFullscreen();
+    if(r&&r.then){r.then(()=>requestAnimationFrame(go),go);setTimeout(go,700)}else go()}catch(e){go()}
+}
+let fsExiting=false,fsFlying=false;
+// Closing happens in two phases so it feels instant and lands exactly:
+//  1) fade the controls + shader right away (and leave browser fullscreen if needed)
+//  2) once the viewport has settled, fly the dial back into the panel
+function fsClose(){
+  if(!fsBox.classList.contains('open')||fsExiting)return;
+  amb&&amb.closeMenus();
+  fsExiting=true;
+  fsBox.classList.add('closing');fsBox.setAttribute('aria-hidden','true');releaseWake();
+  if(document.fullscreenElement){
+    try{document.exitFullscreen().catch(()=>{})}catch(e){}
+    setTimeout(()=>{if(!fsFlying)fsFly()},1000);   // safety net if 'fullscreenchange' never arrives
+  }else fsFly();
+}
+function fsFly(){
+  if(fsFlying||!fsBox.classList.contains('open'))return;
+  fsFlying=true;
+  // two frames: let the browser finish resizing out of fullscreen before measuring anything
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const el=$('tmTime');stopAnims(el);
+    const a=el.getBoundingClientRect();
+    clockBox.style.minHeight='';toPanel(el);          // measure where it will land, then put it back
+    const b=el.getBoundingClientRect(),ch=clockBox.getBoundingClientRect().height;
+    toFs(el);clockBox.style.minHeight=ch+'px';
+    let over=false;
+    const end=()=>{if(over)return;over=true;toPanel(el);clockBox.style.minHeight='';stopAnims(el);
+      fsBox.classList.remove('open','closing');document.documentElement.classList.remove('fs-on');fsBg.stop();fsExiting=fsFlying=false;drawT()};
+    if(reduceMotion()||!a.width||!b.width||!tmBox.classList.contains('open')){end();return}
+    const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+    const an=el.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${b.width/a.width})`}],{duration:480,easing:EASE,fill:'forwards'});
+    an.onfinish=end;setTimeout(end,900);               // never leave the overlay stuck open
+  }));
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement||!fsBox.classList.contains('open'))return;
+  if(!fsExiting){fsExiting=true;fsBox.classList.add('closing');fsBox.setAttribute('aria-hidden','true');releaseWake()}  // left with Esc
+  fsFly();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fsBox.classList.contains('open'))lockWake()});
+$('tmFsBtn').onclick=fsOpen;$('fsX').onclick=fsClose;
+function chime(){
+  if(!T.sound||!audio)return;
+  const c=audio,t0=c.currentTime+.05;
+  const out=c.createGain();out.gain.value=.55;out.connect(c.destination);
+  const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();   // soft echo
+  dl.delayTime.value=.26;fb.gain.value=.3;wet.gain.value=.35;
+  out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(c.destination);
+  const notes=[659.25,830.61,987.77,1318.51];                       // E major arpeggio, rising
+  [0,2.2].forEach(off=>notes.forEach((f,i)=>{
+    const t=t0+off+i*.17;
+    [[1,.5,1.5],[2,.18,.7],[2.76,.05,.4]].forEach(([m,a,len])=>{    // fundamental + two bell partials
+      const o=c.createOscillator(),g=c.createGain();
+      o.type='sine';o.frequency.value=f*m;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a*.5,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05);
+    });
+  }));
+  try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}
+}
+let tickT;
+function schedTick(){
+  clearTimeout(tickT);if(!T.run)return;
+  const total=T.secs*1000,e=elapsed();
+  const ms=T.mode==='down'?((total-e)%1000||1000):(1000-e%1000);
+  tickT=setTimeout(drawT,ms+8);
+}
+function drawT(){
+  const total=T.secs*1000,down=T.mode==='down';
+  if(down&&T.run&&elapsed()>=total){T.run=false;T.acc=total;T.done=true;saveT();amb&&amb.stop();chime();setPanel(tmBox)}
+  const e=elapsed(),text=clock(down?Math.max(0,Math.ceil((total-e)/1000)):Math.floor(e/1000));
+  setDial(text);$('tmTime').classList.toggle('done',!!T.done);{const ed=down&&!T.run;$('tmTime').classList.toggle('edit',ed);$('tmTime').setAttribute('tabindex',ed?'0':'-1')}
+  $('tmState').textContent=T.done?'انتهى الوقت':T.run?(down?'ركّز، الوقت يمشي':'جاري العد'):e?'متوقف مؤقتاً':down?'جاهز · اسحب على القرص لضبط الدقائق':'جاهز';
+  $('tmGo').textContent=T.run?'إيقاف مؤقت':T.done?'ابدأ من جديد':e?'متابعة':'ابدأ';
+  $('tm').classList.toggle('focus',T.run||T.mode==='up');$('tm').classList.toggle('run',T.run);$('tmFs').classList.toggle('run',T.run||T.done);fsBg&&fsBg.energy(T.run||T.done?1:.55);$('fsGo').textContent=$('tmGo').textContent;$('fsState').textContent=$('tmState').textContent;$('tmMini').textContent=T.run?text:'';$('tmOpen').classList.toggle('on',T.run||T.done);
+  $('tmOpts').classList.toggle('off',!down||T.run);$('tmOpts').inert=!down||T.run;['tmH','tmM','tmS'].forEach(i=>$(i).disabled=T.run);$('tmSound').checked=T.sound;
+  if(!['tmH','tmM','tmS'].includes(document.activeElement.id))fillHms();
+  schedTick();
+  dlg.querySelectorAll('[data-mode]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.mode===T.mode);b.disabled=T.run});
+  dlg.querySelectorAll('[data-min]').forEach(b=>{b.setAttribute('aria-pressed',Number(b.dataset.min)*60===T.secs);b.disabled=T.run});
+}
+function resetT(){T.run=false;T.acc=0;T.done=false;saveT();drawT()}
+tmBtn.onclick=()=>{const opening=!tmBox.classList.contains('open');drawT();setPanel(opening?tmBox:null);if(opening)drawT()};
+dlg.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode){T.mode=b.dataset.mode;resetT()}
+  if(b.dataset.min){T.secs=Number(b.dataset.min)*60;resetT()}
+});
+function fillHms(){$('tmH').value=Math.floor(T.secs/3600);$('tmM').value=Math.floor(T.secs/60)%60;$('tmS').value=T.secs%60}
+['tmH','tmM','tmS'].forEach(i=>$(i).onchange=()=>{const v=k=>Math.max(0,Math.floor(Number($(k).value))||0);T.secs=Math.min(359999,Math.max(1,v('tmH')*3600+v('tmM')*60+v('tmS')));resetT();fillHms()});
+$('tmSound').onchange=e=>{T.sound=e.target.checked;saveT()};
+$('tmReset').onclick=resetT;$('fsReset').onclick=resetT;$('fsGo').onclick=()=>$('tmGo').click();
+$('tmGo').onclick=()=>{
+  try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+  if(T.run){T.acc=elapsed();T.run=false}
+  else{if(T.done){T.acc=0;T.done=false}T.start=Date.now();T.run=true}
+  saveT();drawT();
+};
+var amb=null;
+// Set the countdown straight from the dial: click or drag around the face (1-60 min), arrow keys also work
+(function(){
+  const el=$('tmTime');let drag=false,prev=1;
+  const editable=()=>T.mode==='down'&&!T.run;
+  function at(e){
+    const r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    let a=Math.atan2(dx,-dy);if(a<0)a+=2*Math.PI;
+    let m=Math.round(a/(2*Math.PI)*60);
+    if(m<1)m=prev>30?60:1;                         // top of the dial: stay on the nearest end
+    if(prev>45&&m<15)m=60;else if(prev<15&&m>45)m=1; // no wrapping around 12 o'clock
+    return{m,rad:Math.hypot(dx,dy)/(r.width/2)};
+  }
+  function apply(m){
+    prev=m;
+    if(m*60===T.secs)return;
+    T.secs=m*60;resetT();fillHms();if(typeof sfx!=='undefined')sfx.tick(m);
+    try{navigator.vibrate&&navigator.vibrate(3)}catch(e){}
+  }
+  const cur=()=>Math.min(60,Math.max(1,Math.round(T.secs/60)));
+  el.addEventListener('pointerdown',e=>{
+    if(!editable()||e.button>0)return;
+    prev=cur();
+    const {m,rad}=at(e);
+    if(rad<.48||rad>1.02)return;                   // ignore the hub and anything outside the bezel
+    drag=true;el.setPointerCapture(e.pointerId);el.classList.add('drag');apply(m);e.preventDefault();
+  });
+  el.addEventListener('pointermove',e=>{if(drag)apply(at(e).m)});
+  const end=e=>{if(!drag)return;drag=false;el.classList.remove('drag');try{el.releasePointerCapture(e.pointerId)}catch(_){}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('keydown',e=>{
+    if(!editable())return;
+    const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:5,PageDown:-5}[e.key];
+    if(!d)return;
+    e.preventDefault();prev=cur();apply(Math.min(60,Math.max(1,prev+d)));
+  });
+})();
+sync();render();
+setInterval(drawT,250);drawT();
+// Roll over at midnight and when returning to the tab
+setInterval(()=>{if(keyOf(new Date())!==today){sync()}render()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();render()}});
+</script>
+<script>
+(function(){
+const KEY='study.mus',$=id=>document.getElementById(id);
+const btn=$('musBtn'),card=$('musCard'),inp=$('musIn'),box=$('musBox'),msg=$('musMsg'),HELP=msg.innerHTML;
+const sp=(t,id)=>({src:'https://open.spotify.com/embed/'+t+'/'+id+'?theme=0',h:/^(track|episode)$/.test(t)?152:460});
+function embed(u){
+  u=u.trim();let m;
+  if(m=u.match(/^spotify:(track|album|playlist|artist|episode|show):(\w+)/))return sp(m[1],m[2]);
+  let url;try{url=new URL(/^https?:\/\//i.test(u)?u:'https://'+u)}catch(e){return null}
+  const h=url.hostname.replace(/^(www\.|m\.|music\.)/,'');
+  if(h==='open.spotify.com'){m=url.pathname.match(/\/(track|album|playlist|artist|episode|show)\/(\w+)/);return m&&sp(m[1],m[2])}
+  if(h==='youtube.com'||h==='youtu.be'||h==='youtube-nocookie.com'){
+    const list=url.searchParams.get('list');let id=h==='youtu.be'?url.pathname.slice(1):url.searchParams.get('v');
+    if(!id){m=url.pathname.match(/^\/(?:live|shorts|embed)\/([\w-]{6,})/);id=m&&m[1]}
+    if(id&&id!=='videoseries')return{src:'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0'+(list?'&list='+encodeURIComponent(list):''),h:'yt'};
+    if(list)return{src:'https://www.youtube.com/embed/videoseries?autoplay=1&list='+encodeURIComponent(list),h:'yt'};
+    return null}
+  if(h==='soundcloud.com')return{src:'https://w.soundcloud.com/player/?auto_play=true&visual=false&url='+encodeURIComponent(url.href),h:300};
+  return null}
+function play(u){
+  const e=embed(u);
+  if(!e){msg.textContent='الرابط غير مدعوم. استخدم رابط من Spotify أو YouTube أو SoundCloud.';return}
+  box.innerHTML='';const f=document.createElement('iframe');
+  f.src=e.src;if(e.h==='yt'){f.style.height='auto';f.style.aspectRatio='16/9'}else f.style.height=e.h>200?'max(300px,min('+e.h+'px,calc(100dvh - 17rem)))':e.h+'px';f.title='مشغل الموسيقى';f.allow='autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';
+  box.appendChild(f);msg.innerHTML=HELP;sync();inp.value=u.trim();
+  try{localStorage.setItem(KEY,u.trim())}catch(x){}
+}
+function setOpen(o){card.classList.toggle('open',o);card.inert=!o;btn.setAttribute('aria-expanded',o);const t=document.getElementById('tmMus');t&&t.setAttribute('aria-expanded',o)}
+btn.onclick=()=>setOpen(!card.classList.contains('open'));
+$('musGo').onclick=()=>{if(inp.value.trim())play(inp.value)};
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim())play(inp.value)});
+$('musChips').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b)play(b.dataset.u)});
+$('musStop').onclick=()=>{box.innerHTML='';sync()};
+document.addEventListener('click',e=>{const p=e.composedPath();if(card.classList.contains('open')&&!p.includes($('mus'))&&!p.includes($('fsMus'))&&!p.includes($('tmMus')))setOpen(false)});
+window.musClose=()=>setOpen(false);
+const fsBtn=$('fsMus'),tmBtn2=$('tmMus');
+[btn,fsBtn,tmBtn2].forEach(b=>b.insertAdjacentHTML('beforeend','<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'));
+function sync(){const on=!!box.firstChild;btn.classList.toggle('on',on);fsBtn.classList.toggle('on',on);tmBtn2.classList.toggle('on',on)}
+fsBtn.onclick=()=>setOpen(!card.classList.contains('open'));
+tmBtn2.onclick=()=>setOpen(!card.classList.contains('open'));
+try{const v=localStorage.getItem(KEY);if(v)inp.value=v}catch(x){}
+})();
+</script>
+<script>
+// Streak card background: the same ring shader as the full-screen timer, locked to orange, fading out to the left
+(function(){
+const box=document.getElementById('streak');if(!box)return;
+const cv=document.createElement('canvas');cv.className='streak-fx';cv.setAttribute('aria-hidden','true');box.insertBefore(cv,box.firstChild);
+const gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl){cv.remove();return}
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform float uT;uniform vec3 uBg;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
+void main(){
+  vec2 fc=gl_FragCoord.xy;float t=uT;
+  float xr=(uRes.x-fc.x)/uRes.x;
+  vec2 p=vec2((uRes.x-fc.x)/uRes.y-0.58,(fc.y-0.5*uRes.y)/uRes.y);
+  p.x+=0.10*sin(p.y*2.3+t*0.18)+0.05*sin(p.y*5.0-t*0.27);
+  p.y+=0.10*(noise(p*1.8+vec2(t*0.05,0.0))-0.5);
+  float d=length(p);
+  float ph=d*6.0-t*0.04+0.35*noise(p*2.4+vec2(0.0,t*0.04));
+  float v=fract(ph);float tri=1.0-abs(2.0*v-1.0);
+  float s=pow(tri,1.25)*0.5;
+  vec3 c=vec3(1.0,0.584,0.0);vec3 deep=mix(uBg,c,0.3);
+  vec3 col=mix(uBg,deep,smoothstep(0.0,0.30,s));col=mix(col,c,smoothstep(0.25,0.50,s));
+  float fade=1.0-smoothstep(0.0,0.65,xr);
+  vec3 o=mix(uBg,col,fade*0.55);
+  float g=fract(sin(dot(fc+vec2(mod(floor(uT*24.0),97.0)*13.7,mod(floor(uT*24.0),89.0)*7.3),vec2(12.9898,78.233)))*43758.5453)-0.5;
+  o+=g*(0.05+0.07*fade);
+  gl_FragColor=vec4(o,1.0);
+}`;
+const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);return x};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
+gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'uRes'),uT=gl.getUniformLocation(pr,'uT'),uB=gl.getUniformLocation(pr,'uBg');
+const rm=matchMedia('(prefers-reduced-motion:reduce)');
+let bg=[.05,.05,.05],last=0,n=0,key='';const t0=performance.now();
+function draw(now){
+  const k=Math.min(devicePixelRatio||1,1.5)*.6,w=Math.max(2,box.clientWidth*k|0),h=Math.max(2,box.clientHeight*k|0);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+  if(n++%20===0){const m=getComputedStyle(box).backgroundColor.match(/[\d.]+/g);if(m)bg=[m[0]/255,m[1]/255,m[2]/255]}
+  gl.uniform2f(uR,w,h);gl.uniform1f(uT,rm.matches?20:(now-t0)/1000);gl.uniform3f(uB,bg[0],bg[1],bg[2]);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+function loop(now){
+  requestAnimationFrame(loop);
+  if(document.hidden||!box.classList.contains('lit')||now-last<50)return;
+  const fs=document.getElementById('tmFs');if(fs&&fs.classList.contains('open'))return;
+  if(rm.matches){const k2=box.clientWidth+'x'+box.clientHeight+getComputedStyle(box).backgroundColor;if(k2===key)return;key=k2}
+  last=now;draw(now);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// UI sound effects: synthesized live (no files), soft, round and cozy. They follow the timer's sound switch.
+var sfx=(()=>{
+  let last=0,bus=null,busCtx=null;
+  function ctx(){
+    try{if(typeof T!=='undefined'&&!T.sound)return null;audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume();return audio}catch(e){return null}
+  }
+  // warm output bus: low-pass to roll off brightness + a faint, dark echo for a cozy room feel
+  function out(c){
+    if(bus&&busCtx===c)return bus;
+    const inp=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.3;
+    inp.connect(lp);lp.connect(c.destination);
+    const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain(),dlp=c.createBiquadFilter();
+    dl.delayTime.value=.13;fb.gain.value=.28;wet.gain.value=.22;dlp.type='lowpass';dlp.frequency.value=1400;
+    lp.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(wet);wet.connect(c.destination);
+    bus=inp;busCtx=c;return bus;
+  }
+  // soft sine "pillow" tone: slow-ish attack, long smooth decay, a whisper of 2nd harmonic for warmth
+  function tone(c,t,f,dur,vol,f2){
+    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),atk=.018;
+    o.type='sine';o2.type='sine';o.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*2,t);
+    if(f2){o.frequency.exponentialRampToValueAtTime(f2,t+dur);o2.frequency.exponentialRampToValueAtTime(f2*2,t+dur)}
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    g2.gain.value=.12;
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out(c));
+    o.start(t);o2.start(t);o.stop(t+dur+.03);o2.stop(t+dur+.03);
+  }
+  const run=(fn,gap)=>(...a)=>{const now=performance.now();if(now-last<(gap||40))return;const c=ctx();if(!c)return;last=now;fn(c,c.currentTime+.005,...a)};
+  const api={
+    tap:run((c,t)=>{tone(c,t,392,.22,.05,370)}),
+    plus:run((c,t)=>{tone(c,t,440,.24,.05,494)}),
+    minus:run((c,t)=>{tone(c,t,392,.24,.05,349)}),
+    up:run((c,t)=>{tone(c,t,523,.34,.055);tone(c,t+.1,784,.5,.05)}),
+    down:run((c,t)=>{tone(c,t,440,.3,.045);tone(c,t+.1,330,.42,.04)}),
+    start:run((c,t)=>{tone(c,t,392,.3,.05);tone(c,t+.11,587,.5,.05)}),
+    pause:run((c,t)=>{tone(c,t,587,.3,.045);tone(c,t+.11,392,.5,.045)}),
+    reset:run((c,t)=>{tone(c,t,440,.4,.04,294)}),
+    // dial detents: a muted, wooden "tok" (low sine that sags in pitch), a little rounder on every 5th
+    tick:run((c,t,m)=>{const big=m%5===0;tone(c,t,big?300:240+(m%5)*6,big?.16:.1,big?.07:.04,big?240:200)},16)
+  };
+  document.addEventListener('click',e=>{
+    if(!e.isTrusted)return;
+    const b=e.target.closest&&e.target.closest('button,.snd,[role=button]');
+    if(!b||b.disabled||b.closest('[inert]'))return;
+    if(b.id==='tmGo'||b.id==='fsGo')return typeof T!=='undefined'&&T.run?api.pause():api.start();
+    if(b.id==='tmReset'||b.id==='fsReset')return api.reset();
+    if(b.matches('.check'))return b.getAttribute('aria-pressed')==='true'?api.down():api.up();
+    if(b.matches('.step'))return b.textContent.includes('+')?api.plus():api.minus();
+    api.tap();
+  },true);
+  return api;
+})();
+</script>
+<script>
+// Live tab icon + title: the icon reflects the timer (ring = time left, colour like the full-screen glow),
+// paused, finished (blinks), and music playing (equalizer bars). Browsers draw their own speaker badge
+// over a tab that is making sound; that part can't be changed, but this icon sits right beside it.
+(function(){
+  let link=document.querySelector('link[rel="icon"]');if(!link)return;
+  const BASE_ICON=link.href,BASE_TITLE=document.title,C=2*Math.PI*148;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const G=[48,209,89],Y=[255,204,41],O=[255,128,20],R=[255,56,51];
+  function ramp(p){let c=R;c=mix(c,O,ss(.05,.2,p));c=mix(c,Y,ss(.2,.45,p));c=mix(c,G,ss(.45,.7,p));return'rgb('+c.map(Math.round).join(',')+')'}
+  const BARS=[[.3,.9,.55,.7],[.8,.5,.95,.35],[.5,1,.4,.85],[.9,.4,.8,.5]],MAXH=[130,190,190,130];
+  function glyph(kind,c,frame){
+    if(kind==='bars')return BARS[frame%4].map((f,i)=>{const h=50+f*(MAXH[i]-50);return`<rect x="${161+i*52}" y="${256-h/2}" width="34" height="${h}" rx="17" fill="${c}"/>`}).join('');
+    if(kind==='dot')return`<circle cx="256" cy="256" r="40" fill="${c}"/>`;
+    if(kind==='pause')return`<rect x="212" y="204" width="34" height="104" rx="17" fill="${c}"/><rect x="266" y="204" width="34" height="104" rx="17" fill="${c}"/>`;
+    return`<path d="M192 262l45 45 85-98" fill="none" stroke="${c}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function build(f,c,kind,frame,flash){
+    const track='#808080';
+    const arc=f>0?`<circle cx="256" cy="256" r="148" fill="none" stroke="${c}" stroke-width="44" stroke-linecap="round" stroke-dasharray="${Math.max(.01,f)*C} ${C}" transform="rotate(-90 256 256)"/>`:'';
+    return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g opacity="'+(flash?.3:1)+'" transform="translate(256 256) scale(1.32) translate(-256 -256)">'+
+      '<circle cx="256" cy="256" r="148" fill="none" stroke="'+track+'" stroke-opacity=".3" stroke-width="44"/>'+arc+glyph(kind,c,frame)+'</g></svg>';
+  }
+  function setIcon(href){const n=document.createElement('link');n.rel='icon';n.type='image/svg+xml';n.href=href;link.replaceWith(n);link=n}
+  let lastKey='',lastTitle=BASE_TITLE;
+  function tick(){
+    try{
+      const music=!!document.getElementById('musBtn')&&document.getElementById('musBtn').classList.contains('on');
+      const down=T.mode==='down',e=elapsed();
+      const run=T.run,done=T.done,paused=!run&&!done&&e>0;
+      const now=Date.now();
+      let f=.75,c='rgb(48,209,89)',kind='check',frame=0,flash=false,title=BASE_TITLE;
+      if(run||paused||done){
+        f=done?1:down?Math.min(1,Math.max(0,exactSec()/T.secs)):((e/1000)%60)/60;
+        c=done?'rgb(48,209,89)':down?ramp(f):'rgb(48,209,89)';
+        kind=done?'check':run?'dot':'pause';
+        if(done){flash=!still&&Math.floor(now/600)%2===1}
+        const sec=down?Math.max(0,Math.ceil((T.secs*1000-e)/1000)):Math.floor(e/1000);
+        title=done?'انتهى الوقت · '+BASE_TITLE:clock(sec)+' · '+BASE_TITLE;
+      }
+      if(music&&!done){kind='bars';frame=still?0:Math.floor(now/450)}
+      const key=[Math.round(f*120),c,kind,frame%4,flash].join('|');
+      if(key!==lastKey){lastKey=key;
+        const idle=!(run||paused||done||music);
+        setIcon(idle?BASE_ICON:'data:image/svg+xml,'+encodeURIComponent(build(f,c,kind,frame,flash)));
+      }
+      if(title!==lastTitle){lastTitle=title;document.title=title}
+    }catch(err){}
+  }
+  setInterval(tick,250);tick();
+})();
+</script>
+</body>
+</html>
