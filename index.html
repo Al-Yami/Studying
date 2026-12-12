@@ -18,11 +18,12 @@
 html{height:100%}body{min-height:100%}
 body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:1.5rem;overflow-x:hidden;transition:padding .45s cubic-bezier(.32,.72,0,1)}
 main{width:100%;max-width:44rem;transition:transform .45s cubic-bezier(.32,.72,0,1)}
-header{margin-bottom:2rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+header{margin-bottom:2.25rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+header>div:first-child{min-width:0}
 .icon-btn{width:2.75rem;height:2.75rem;flex:none;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);transition:transform .1s ease-out,background .2s}
 .icon-btn svg{width:1.35rem;height:1.35rem}.icon-btn:active{transform:scale(.92)}
-h1{font-size:clamp(2rem,5vw,2.75rem);line-height:1.08;font-weight:700}
-.date{color:var(--muted);font-size:1.0625rem;margin-top:.25rem}
+h1{font-size:clamp(2.25rem,6vw,3.5rem);line-height:1.12;font-weight:700;text-wrap:balance}
+.date{color:var(--muted);font-size:clamp(1.125rem,2.2vw,1.375rem);margin-top:.35rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 @media (max-width:34rem){.grid{grid-template-columns:1fr}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:1.375rem;padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
@@ -42,6 +43,16 @@ input{font:inherit;font-size:3rem;font-weight:600;letter-spacing:-.025em;line-he
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none}
 input:focus{outline:none;background:var(--btn)}
 .life{color:var(--muted);font-size:.875rem;border-top:1px solid var(--line);padding-top:1rem}
+.link-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:.5rem 1rem;border-radius:999px;background:var(--btn);color:var(--text);text-decoration:none;font-size:1rem;font-weight:600;transition:transform .1s ease-out,background .2s}
+.link-btn svg{width:1.1rem;height:1.1rem;flex:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.link-btn svg{transition:transform .25s cubic-bezier(.32,.72,0,1)}
+@media (hover:hover){
+  .link-btn:hover{background:color-mix(in srgb,var(--text) 9%,var(--btn));transform:translateY(-1px)}
+  .link-btn:hover svg{transform:translate(2px,-2px)}
+}
+@media (prefers-reduced-motion:reduce){.link-btn:hover,.link-btn:hover svg{transform:none}}
+.link-btn:active{transform:scale(.97)}
+.link-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .streak{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--line);border-radius:1.375rem;transition:background .5s,border-color .5s;position:relative;isolation:isolate;overflow:hidden}
 .streak.lit{background:linear-gradient(to left,rgba(255,149,0,.18),transparent 65%),var(--surface);border-color:rgba(255,149,0,.4)}
 .streak-fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s}
@@ -59,9 +70,9 @@ input:focus{outline:none;background:var(--btn)}
 .hint{color:var(--muted);font-size:.875rem}
 .week{display:flex;gap:.4rem;margin-inline:auto}
 .wk{display:grid;justify-items:center;gap:.3rem;color:var(--muted);font-size:.75rem}
-.wk i{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--btn)}
+.wk i{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--btn);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 28%,transparent)}
 .wk.half i{background:transparent;box-shadow:inset 0 0 0 2px #ff9500}
-.wk.full i{background:#ff9500}
+.wk.full i{background:#ff9500;box-shadow:inset 0 0 0 1.5px #ffb340}
 .wk.now{color:var(--text);font-weight:700}
 .cal{position:fixed;top:0;bottom:0;left:0;z-index:20;width:50vw;overflow-y:auto;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 1.5rem) clamp(1rem,3vw,2.5rem) calc(env(safe-area-inset-bottom,0px) + 1.5rem);transform:translateX(-102%);visibility:hidden;transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s}
 .cal.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.32,.72,0,1)}
@@ -70,8 +81,19 @@ html.cal-on body{padding-left:calc(50vw + 1.5rem)}
 @media (max-width:70rem){html.cal-on .grid{grid-template-columns:1fr}}
 .panel-x{display:none}
 @media (max-width:64rem){
-  .cal{width:100%;max-width:none;border-right:0;transform:translateY(24px);opacity:0;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s .45s}
-  .cal.open{transform:none;opacity:1;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease}
+  /* closed state doubles as the closing animation: quick and calm. Open state: a long, soft ease-out so it settles instead of snapping. */
+  .cal{width:100%;max-width:none;border-right:0;transform:translate3d(0,28px,0);opacity:0;will-change:transform,opacity;backface-visibility:hidden;overscroll-behavior:contain;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .24s ease-out,visibility 0s .32s}
+  .cal.open{transform:translate3d(0,0,0);opacity:1;transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .42s cubic-bezier(.16,1,.3,1)}
+  /* content settles in a beat after the panel, one piece at a time (uses the separate `translate` property so it never fights an element's own transform; only runs while .enter is set) */
+  .cal.enter .drawer-top,.cal.enter .panel-body>*{animation:panelIn .65s cubic-bezier(.16,1,.3,1) backwards}
+  .cal.enter .drawer-top{animation-delay:.04s}
+  .cal.enter .panel-body>:nth-child(1){animation-delay:.08s}
+  .cal.enter .panel-body>:nth-child(2){animation-delay:.13s}
+  .cal.enter .panel-body>:nth-child(3){animation-delay:.18s}
+  .cal.enter .panel-body>:nth-child(4){animation-delay:.23s}
+  .cal.enter .panel-body>:nth-child(n+5){animation-delay:.28s}
+  @keyframes panelIn{from{opacity:0;translate:0 16px}}
+  @media (prefers-reduced-motion:reduce){.cal{transform:none;transition:opacity .2s ease,visibility 0s .2s}.cal.open{transition:opacity .2s ease}.cal.enter .drawer-top,.cal.enter .panel-body>*{animation:none}}
   html.cal-on body{padding-left:1.5rem;overflow:hidden}
   .scrim.open{display:none}
   .panel-x{display:grid}
@@ -144,7 +166,7 @@ button.d:not(:disabled):not(.full):hover{background:var(--btn)}
 @keyframes tmRipple{0%{transform:scale(.48);opacity:.85}100%{transform:scale(1);opacity:0}}
 @keyframes tmBreathe{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){#tmTime.done::before,#tmTime.done::after,#tmTime.done #tmText{animation:none}}
-#tmFs{position:fixed;inset:0;z-index:40;background:transparent;display:flex;visibility:hidden;pointer-events:none;transition:background .45s ease,visibility 0s .5s;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;padding:calc(env(safe-area-inset-top,0px) + 1rem) 1.5rem calc(env(safe-area-inset-bottom,0px) + 1.5rem)}
+#tmFs{position:fixed;inset:0;z-index:40;background:transparent;display:flex;align-items:center;justify-content:center;--dial:min(92vw,max(9rem,calc(100dvh - 16rem)));visibility:hidden;pointer-events:none;transition:background .45s ease,visibility 0s .5s;padding:1rem}
 #tmFs.open{visibility:visible;pointer-events:auto;background:var(--bg);transition:background .45s ease}
 #tmFs.open.closing{background:transparent;pointer-events:none}
 #tmFs:fullscreen::backdrop{background:var(--bg)}
@@ -152,9 +174,11 @@ button.d:not(:disabled):not(.full):hover{background:var(--btn)}
 #tmFs.open .fs-x,#tmFs.open .fs-amb,#tmFs.open #fsState,#tmFs.open .acts{opacity:1;transition-delay:.15s}
 #tmFs.open.closing .fs-x,#tmFs.open.closing .fs-amb,#tmFs.open.closing #fsState,#tmFs.open.closing .acts{opacity:0;transition-delay:0s}
 #tmFs .fs-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 1rem);inset-inline-end:1rem}
-#tmFs #tmTime{width:min(92vw,calc(100dvh - 12rem));max-width:none}
+#tmFs #tmTime{flex:none;width:var(--dial);max-width:none;margin:0}
 #tmFs #fsState{color:var(--muted);font-size:1.125rem;text-align:center}
-#tmFs .acts{width:100%;max-width:26rem}
+/* dial is the only thing in the flow, so it is truly centered; the status line and buttons are pinned around it */
+#tmFs .acts{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem);width:min(26rem,calc(100% - 2rem));translate:-50% 0}
+#tmFs #fsState{position:absolute;left:1rem;right:1rem;top:calc(50% + var(--dial) / 2 + .75rem)}
 #fsGo{background:var(--accent);color:#fff}
 .drawer-top .icon-btn{background:var(--btn)}
 #tmState{color:var(--muted);font-size:.9375rem;margin-top:-.5rem}
@@ -274,22 +298,34 @@ button.d:not(:disabled):not(.full):hover{background:var(--btn)}
 #cal .drawer-title{font-size:1rem;font-weight:500;color:var(--muted)}
 #cal .panel-body{--g:2.25rem;gap:var(--g);padding-block:1rem}
 #cal .cal-head{gap:1rem}
-#cal .cal-title{flex:1;text-align:center;font-size:clamp(1.75rem,3.2vw,2.5rem);font-weight:700;letter-spacing:-.02em}
+#cal .cal-title{flex:1;display:grid;justify-items:center;gap:.4rem;text-align:center;line-height:1.1}
+#cal .cal-title .ct{display:flex;align-items:baseline;justify-content:center;gap:.5rem;font-size:clamp(1.75rem,3.2vw,2.5rem);letter-spacing:-.02em}
+#cal .cal-title b{font-weight:700}
+#cal .cal-title i{font-style:normal;font-weight:500;color:var(--muted);font-size:.6em;font-variant-numeric:tabular-nums}
+#cal .cal-title small{font-size:.8125rem;font-weight:500;color:var(--muted);letter-spacing:0}
 #cal .nav{width:2.5rem;height:2.5rem;background:none;border:1px solid var(--stroke);color:var(--text)}
+@media (hover:hover){#cal .nav:not(:disabled):hover{background:var(--btn)}}
 #cal .nav:disabled{border-color:var(--line)}
 /* the month grid is the "dial": black face, bezel ring, muted numerals */
-#cal .days{background:var(--bg);border:1px solid var(--line);border-radius:2rem;padding:1.25rem 1rem;margin:.75rem auto;width:calc(100% - 1.5rem);box-shadow:0 0 0 .75rem var(--btn)}
-#cal .wd{font-size:.8125rem;font-weight:500;padding-bottom:.5rem}
-#cal .d{color:var(--muted);font-weight:600;box-shadow:inset 0 0 0 1px var(--line);max-width:max(2rem,min(4.25rem,calc((100dvh - 38rem)/6)))}
+#cal .days{background:var(--bg);border:1px solid var(--line);border-radius:1.75rem;padding:1.25rem 1rem 1.1rem;margin:.5rem auto;width:100%;box-shadow:0 18px 36px -26px rgba(0,0,0,.45)}
+#cal .days.swap{animation:calIn .38s cubic-bezier(.32,.72,0,1)}
+@keyframes calIn{from{opacity:0;transform:translateX(calc(var(--dir,1)*16px))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#cal .days.swap{animation:none}}
+#cal .wd{font-size:.75rem;font-weight:600;letter-spacing:.02em;padding-bottom:.6rem}
+#cal .d{color:var(--muted);font-weight:600;background:color-mix(in srgb,var(--text) 4.5%,transparent);box-shadow:none;transition:transform .2s cubic-bezier(.32,.72,0,1),background .25s,box-shadow .25s,color .2s,opacity .2s;max-width:max(2rem,min(4.25rem,calc((100dvh - 38rem)/6)))}
 #cal button.d:not(:disabled):not(.full):hover{background:var(--btn);color:var(--text)}
-#cal .d.future{box-shadow:none}
-#cal .d.half{color:var(--text);box-shadow:inset 0 0 0 2px var(--accent)}
-#cal .d.full{color:#fff;background:var(--accent);box-shadow:none}
+#cal .d.future{box-shadow:none;background:none}
+@media (hover:hover){#cal button.d:not(:disabled):not(:active):hover{transform:scale(1.08)}}
+#cal .d.half{color:var(--text);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
+#cal .d.full{color:#fff;background:linear-gradient(155deg,color-mix(in srgb,var(--accent),#fff 16%),var(--accent));box-shadow:0 6px 14px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
 #cal .d.today{color:var(--text);box-shadow:inset 0 0 0 2px var(--text)}
 #cal .d.today.half{box-shadow:inset 0 0 0 2px var(--accent),0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
-#cal .d.today.full{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
+#cal .d.today.full{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text),0 8px 16px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
 #cal .d.sel{outline:2px solid var(--text);outline-offset:3px}
 #cal .detail.group{background:none;border:1px solid var(--stroke);border-radius:1.5rem}
+#cal .detail h3{font-size:.9375rem;font-weight:600;color:var(--muted)}
+#cal .row{align-items:center}
+#cal .row .ok{padding:.1rem .65rem;border-radius:2rem;background:color-mix(in srgb,var(--accent) 15%,transparent);font-size:.8125rem}
 #cal .legend{gap:1.5rem;font-size:.8125rem}
 @media (max-height:46rem){
   #cal .panel-body{--g:1.25rem;padding-block:.5rem}
@@ -330,10 +366,23 @@ button.d:not(:disabled):not(.full):hover{background:var(--btn)}
 @media (prefers-reduced-motion:reduce){*{transition:opacity .2s!important}.streak.lit .flame{animation:none}.check:active,.step:active{transform:none}.cal button:not(:disabled):active{transform:none}}
 
 #mus{position:fixed;z-index:45;visibility:visible;pointer-events:none;right:1rem;bottom:calc(env(safe-area-inset-bottom,0px) + 1rem)}
-#musBtn{pointer-events:auto;width:2.75rem;height:2.75rem;background:var(--surface);border:1px solid var(--line);color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#musBtn{pointer-events:auto;width:3.5rem;height:3.5rem;transition:opacity .2s,transform .1s ease-out;background:var(--surface);border:1px solid var(--line);color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.4)}
 #musBtn.on{color:var(--accent);border-color:var(--accent)}
-#musCard{position:absolute;right:0;bottom:3.5rem;width:min(27rem,calc(100vw - 2rem));max-height:calc(100dvh - 6.5rem);overflow-y:auto;padding:1.125rem;display:grid;gap:1rem;background:var(--surface);border:1px solid var(--line);border-radius:1.25rem;box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(8px) scale(.97);transform-origin:bottom right;transition:opacity .2s,transform .3s cubic-bezier(.32,.72,0,1)}
-#musCard.open{opacity:1;pointer-events:auto;transform:none}
+#musBtn svg{width:1.6rem;height:1.6rem}
+/* the card is a fixed sheet that the script anchors to whichever music button was tapped, then grows out of it (and shrinks back into it) */
+#musCard{position:fixed;z-index:1;top:auto;left:auto;right:auto;bottom:auto;width:min(27rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid color-mix(in srgb,var(--text) 16%,transparent);border-radius:1.25rem;box-shadow:0 18px 44px -8px rgba(0,0,0,.5);visibility:hidden;opacity:0;pointer-events:none;transition:none}
+#musCard.open,#musCard.anim{visibility:visible;opacity:1}
+#musCard.open{pointer-events:auto}
+#tmMus[aria-expanded="true"],#fsMus[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.mus-in{display:grid;gap:1rem;padding:1.125rem}
+.morphing{opacity:0!important;pointer-events:none}
+/* bigger header buttons on desktop (phones keep their own dock sizes below) */
+@media (min-width:34.0625rem){
+  header .actions{gap:.75rem}
+  header .actions .icon-btn{width:3.25rem;height:3.25rem}
+  header .actions .icon-btn svg{width:1.5rem;height:1.5rem}
+  #tmOpen{min-width:3.25rem;padding:0 .8rem}
+}
 #musRow{display:flex;gap:.625rem}
 #musIn{flex:1;min-width:0;height:2.75rem;padding:0 .75rem;border-radius:.75rem;border:1px solid var(--line);background:var(--btn);color:var(--text);font-size:1rem;direction:ltr;text-align:left}
 #musGo{height:2.75rem;padding:0 1.25rem;border-radius:.75rem;background:var(--accent);color:#fff;font-weight:600}
@@ -352,10 +401,48 @@ button.d:not(:disabled):not(.full):hover{background:var(--btn)}
 .mus-chip{height:2.25rem;padding:0 1rem;border-radius:1.125rem;background:var(--btn);color:var(--text);font-size:.875rem;transition:background .2s}
 .mus-chip[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
 .mus-vol{display:flex;align-items:center;gap:.75rem;color:var(--muted)}
-#tmFs.open #mus{top:calc(env(safe-area-inset-top,0px) + 1rem + 2.75rem + .5rem);bottom:auto;right:auto;inset-inline-end:1rem}
+/* saved songs / playlists */
+#musSave{flex:none;width:2.75rem;height:2.75rem;padding:0;border-radius:.75rem;background:var(--btn);color:var(--text);display:grid;place-items:center;transition:opacity .2s,color .2s}
+#musSave svg{width:1.2rem;height:1.2rem}
+#musSave:disabled{opacity:.35;cursor:default}
+#musSave[aria-expanded="true"]{color:var(--accent)}
+#musPre .sv{display:inline-flex;align-items:center;max-width:100%;height:2.25rem;border-radius:1.125rem;background:color-mix(in srgb,var(--c) 14%,var(--btn));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+#musPre .sv button{height:100%;padding:0;background:none;border-radius:inherit;color:var(--text);font-size:.875rem}
+#musPre .sv .sv-play{display:flex;align-items:center;gap:.4rem;min-width:0;padding-inline:.8rem .3rem}
+#musPre .sv .sv-play svg{width:1.05rem;height:1.05rem;flex:none;color:var(--c)}
+#musPre .sv .sv-play span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musPre .sv .sv-x{flex:none;min-width:1.75rem;padding-inline:.25rem .5rem;color:var(--muted);font-size:1rem;line-height:1}
+#musPre .sv .sv-x:hover,#musPre .sv .sv-x.ask{color:var(--text)}
+#musPre .sv .sv-x.ask{font-size:.75rem;color:#ff453a;padding-inline:.25rem .7rem}
+#musForm{display:grid;grid-template-rows:0fr;margin-block:-.5rem;opacity:0;visibility:hidden;pointer-events:none;transition:grid-template-rows .5s cubic-bezier(.32,.72,0,1),margin .5s cubic-bezier(.32,.72,0,1),opacity .25s ease,visibility 0s .5s}
+#musForm.open{grid-template-rows:1fr;margin-block:0;opacity:1;visibility:visible;pointer-events:auto;transition:grid-template-rows .55s cubic-bezier(.32,.72,0,1),margin .55s cubic-bezier(.32,.72,0,1),opacity .4s ease .05s,visibility 0s}
+.sv-clip{min-height:0;overflow:hidden;padding:3px;margin:-3px}
+.sv-box{display:grid;gap:.875rem;padding:1rem;border-radius:1rem;background:var(--bg);border:1px solid var(--line);transform:translateY(-8px) scale(.985);transform-origin:top center;transition:transform .5s cubic-bezier(.32,.72,0,1)}
+#musForm.open .sv-box{transform:none}
+#musForm.open .sv-box>*{animation:svRise .55s cubic-bezier(.16,1,.3,1) backwards}
+#musForm.open .sv-box>:nth-child(2){animation-delay:.05s}
+#musForm.open .sv-box>:nth-child(3){animation-delay:.1s}
+#musForm.open .sv-box>:nth-child(4){animation-delay:.15s}
+@keyframes svRise{from{opacity:0;translate:0 8px}}
+#musPre .sv{transition:opacity .22s ease,transform .3s cubic-bezier(.32,.72,0,1)}
+#musPre .sv.new{animation:svPop .5s cubic-bezier(.16,1,.3,1)}
+#musPre .sv.out{opacity:0;transform:scale(.85);pointer-events:none}
+@keyframes svPop{from{opacity:0;transform:scale(.8) translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#musForm.open .sv-box>*,#musPre .sv.new{animation:none}.sv-box{transform:none!important}}
+#musForm #svName{width:100%;height:2.75rem;padding:0 .875rem;border-radius:.75rem;border:1px solid var(--line);background:var(--btn);font-size:1rem;font-weight:500;letter-spacing:0;text-align:start;direction:rtl}
+#musForm #svName:focus{border-color:var(--c)}
+.sv-sw{display:flex;flex-wrap:wrap;gap:.65rem;padding:.2rem}
+.sv-sw button{width:1.75rem;height:1.75rem;padding:0;border-radius:50%;background:var(--c);transition:transform .15s,box-shadow .2s}
+.sv-sw button[aria-checked="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--c);transform:scale(1.08)}
+.sv-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.5rem,1fr));gap:.5rem}
+.sv-ic button{height:2.5rem;padding:0;border-radius:.75rem;background:var(--btn);color:var(--muted);display:grid;place-items:center;transition:background .2s,color .2s,box-shadow .2s}
+.sv-ic button svg{width:1.3rem;height:1.3rem}
+.sv-ic button[aria-checked="true"]{background:color-mix(in srgb,var(--c) 20%,var(--btn));color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.sv-act{display:grid;grid-template-columns:2fr 1fr;gap:.625rem}
+.sv-act button{height:2.75rem;border-radius:.75rem;background:var(--btn);font-size:.9375rem;font-weight:600}
+.sv-act #svOk{background:var(--c);color:#fff}
 #tmFs.open #mus #musBtn{display:none}
-#tmFs.open #mus #musCard{top:0;bottom:auto;right:auto;inset-inline-end:0;transform-origin:top right}
-.eq{display:none;align-items:center;justify-content:center;gap:2.5px;height:1.1rem}
+.eq{display:none;align-items:center;justify-content:center;gap:3px;height:1.3rem}
 .eq i{display:block;width:2.5px;height:100%;border-radius:2px;background:currentColor;transform:scaleY(.3);animation:eq 1.4s ease-in-out infinite}
 .eq i:nth-child(2){animation-duration:1.8s;animation-delay:-.5s}
 .eq i:nth-child(3){animation-duration:1.15s;animation-delay:-.9s}
@@ -370,12 +457,84 @@ html.fs-on #tm #tmState{opacity:0;transition-duration:.12s}
 /* music button lives in the timer panel header, next to fullscreen + close */
 #tmMus.on{color:var(--accent);border-color:var(--accent)}
 html.tm-on #musBtn{display:none}
-html.tm-on #mus{top:calc(env(safe-area-inset-top,0px) + 1.5rem + 2.75rem + .5rem);bottom:auto;right:auto;inset-inline-end:clamp(1rem,3vw,2.5rem)}
-html.tm-on #mus #musCard{top:0;bottom:auto;right:auto;inset-inline-end:0;transform-origin:top right;max-height:calc(100dvh - 8rem)}
+/* ---- phones: the whole page fits one screen, no scrolling ----
+   both subject cards sit side by side and stretch to use the spare height; header, cards and streak are tightened.
+   (If a screen is really short, e.g. a phone in landscape, the page still scrolls as a fallback.) */
+@media (max-width:34rem){
+  body{align-items:stretch;padding:.75rem max(.75rem,env(safe-area-inset-right,0px)) .75rem max(.75rem,env(safe-area-inset-left,0px))}
+  html.cal-on body{padding-left:max(.75rem,env(safe-area-inset-left,0px))}
+  main{display:flex;flex-direction:column;max-width:none;padding-bottom:4.75rem}   /* clears the dock */
+  header{display:block;text-align:center;margin-top:auto;margin-bottom:1.25rem;flex:none}   /* header, cards and streak now sit together as one group, centred on the screen */
+  h1{font-size:clamp(1.9rem,8.5vw,2.4rem);line-height:1.05}
+  header>div:first-child{display:flex;flex-direction:column}
+  .date{order:-1;font-size:1.0625rem;margin:0 0 -.1rem;line-height:1.4}   /* phones: date on top, greeting under it */
+  /* bottom dock: [calendar + timer] in one frosted pill, music in a separate round one. Sits above the home indicator (safe-area inset).
+     Panels (z-index 20) cover it when open. */
+  .actions{position:fixed;z-index:10;left:0;right:0;margin-inline:auto;width:max-content;max-width:calc(100vw - 1.5rem);bottom:calc(env(safe-area-inset-bottom,0px) + .5rem);display:flex;align-items:center;gap:.625rem}
+  .dock-pill,.actions #musBtn{background:color-mix(in srgb,color-mix(in srgb,var(--text) 10%,var(--surface)) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 32px -12px rgba(0,0,0,.55)}
+  .dock-pill{display:flex;gap:.25rem;padding:.4rem;border-radius:2.5rem;border:1px solid color-mix(in srgb,var(--text) 16%,transparent)}
+  .actions .icon-btn{width:3.5rem;height:3.5rem}
+  .actions .icon-btn svg{width:1.6rem;height:1.6rem}
+  .dock-pill .icon-btn:not(.on){background:transparent;border-color:transparent;box-shadow:none}
+  .dock-pill .icon-btn.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  #tmOpen{min-width:3.5rem}
+  .actions #musBtn{width:4.3rem;height:4.3rem}
+  .actions #musBtn:not(.on){border-color:color-mix(in srgb,var(--text) 16%,transparent)}
+  #calOpen{order:1}#tmOpen{order:2}   /* reading order inside the pill: calendar, timer */
+  .grid,html.cal-on .grid{grid-template-columns:1fr 1fr;gap:.625rem;flex:none;margin-top:0}   /* header stays at the top; cards + streak sit centred in the space below it */
+  .card{padding:.875rem;gap:.875rem;border-radius:1.125rem;justify-content:flex-start}
+  .name{font-size:1.25rem}
+  .check{width:2.5rem;height:2.5rem}
+  .check svg{width:1.2rem;height:1.2rem}
+  .label{font-size:.75rem;line-height:1.4}
+  .count{gap:.25rem}
+  .step{flex-basis:2rem;width:2rem;height:2rem;font-size:1.1rem}
+  .card input{font-size:clamp(2rem,5.5dvh,2.75rem)}
+  .life{font-size:.75rem;line-height:1.4;padding-top:.625rem}
+  .link-btn{min-height:2.5rem;padding:.35rem .5rem;gap:.35rem;font-size:.8125rem;white-space:nowrap}
+  .link-btn svg{width:1rem;height:1rem}
+  .streak{margin-top:.625rem;margin-bottom:auto;padding:.875rem 1rem;gap:.625rem 1rem;border-radius:1.125rem;flex:none}
+  .ring{width:3.5rem;height:3.5rem}
+  .ring::before{inset:4px}
+  .flame{width:1.75rem;height:1.75rem}
+  .info{min-width:0}
+  .big b{font-size:2rem}
+  .big span{font-size:1rem}
+  .hint{font-size:.75rem;line-height:1.4}
+  .week{flex:1 0 100%;justify-content:space-between;margin-inline:0;gap:.25rem}
+  /* phone: the orange ripples radiate from the top-centre of the card (layout is unchanged) */
+  .streak.lit .streak-fx{opacity:.75}
+  .streak.lit .hint{display:none}   /* phones: no congratulation line once both subjects are done */
+  .info,.week{position:relative}
+  /* streak text sits on the left side of the card, left-aligned */
+  .info{text-align:left}
+  .big{justify-content:flex-end}
+  .wk{font-size:.6875rem;gap:.2rem}
+  .wk i{width:1.375rem;height:1.375rem}
+}
+/* very short screens (small phones with browser bars): a slimmer dock and slightly tighter cards so it still fits without scrolling */
+@media (max-width:34rem) and (max-height:620px){
+  main{padding-bottom:4rem}
+  .actions{bottom:calc(env(safe-area-inset-bottom,0px) + .375rem);gap:.5rem}
+  .dock-pill{padding:.3rem}
+  .actions .icon-btn{width:3rem;height:3rem}
+  .actions .icon-btn svg{width:1.45rem;height:1.45rem}
+  #tmOpen{min-width:3rem}
+  .actions #musBtn{width:3.6rem;height:3.6rem}
+  header{margin-bottom:.75rem}
+  .card{padding:.75rem;gap:.625rem}
+  .grid,html.cal-on .grid{gap:.5rem}
+  .streak{margin-top:.5rem;padding:.75rem .875rem}
+}
+/* home background: faint, dark ripples (same family as the full-screen timer, but neutral and very quiet) */
+#homeFx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+#homeFx.on{opacity:1}
 /* hide every scrollbar (page, panels, menus); scrolling itself still works */
 html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
 html{overflow-x:hidden}
+/* the calendar + timer pill is invisible plumbing outside phone layout */
+@media (min-width:34.0625rem){.dock-pill{display:contents}}
 </style>
 </head>
 <body>
@@ -404,13 +563,14 @@ html{overflow-x:hidden}
 </main>
 <div id="tmFs" role="dialog" aria-label="المؤقت بملء الشاشة" aria-hidden="true"><button type="button" class="icon-btn fs-x" id="fsX" aria-label="إغلاق ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="icon-btn fs-amb" id="fsMus" aria-label="الموسيقى والأصوات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><p id="fsState"></p><div class="acts"><button type="button" id="fsGo"></button><button type="button" id="fsReset">إعادة</button></div>
 <div id="mus"><button type="button" class="icon-btn" id="musBtn" aria-label="الموسيقى" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-<div id="musCard" inert><div id="musRow"><input id="musIn" type="text" inputmode="url" placeholder="الصق رابط Spotify أو YouTube أو SoundCloud" aria-label="رابط الموسيقى"><button type="button" id="musGo">تشغيل</button></div>
-<div id="musChips"><div id="musPre"><button type="button" data-u="https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn">لوفي</button><button type="button" data-u="https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO">بيانو هادئ</button><button type="button" data-u="https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ">تركيز عميق</button><button type="button" data-u="https://www.youtube.com/watch?v=jfKfPfyJRdk">لوفي مباشر</button></div><button type="button" id="musStop" aria-label="إيقاف الموسيقى" title="إيقاف"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div id="musBox"></div><p id="musMsg">ابحث عن أغنية في <a href="https://open.spotify.com/search" target="_blank" rel="noopener">Spotify</a> أو <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a> ثم انسخ رابطها والصقه هنا.</p></div></div>
+<div id="musCard" inert><div class="mus-in"><div id="musRow"><input id="musIn" type="text" inputmode="url" placeholder="الصق رابط Spotify أو YouTube أو SoundCloud" aria-label="رابط الموسيقى"><button type="button" id="musSave" aria-label="حفظ في المفضلة" aria-expanded="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v17l-6-4-6 4V4a1 1 0 011-1z"/><path d="M12 7.5v5M9.5 10h5"/></svg></button><button type="button" id="musGo">تشغيل</button></div>
+<div id="musChips"><div id="musPre"></div></div>
+<form id="musForm" autocomplete="off" inert><div class="sv-clip"><div class="sv-box"><input id="svName" type="text" maxlength="24" placeholder="اسم الأغنية أو القائمة" aria-label="الاسم"><div class="sv-sw" id="svColors" role="radiogroup" aria-label="اللون"></div><div class="sv-ic" id="svIcons" role="radiogroup" aria-label="الأيقونة"></div><div class="sv-act"><button type="submit" id="svOk">حفظ</button><button type="button" id="svNo">إلغاء</button></div></div></div></form>
+<div id="musBox"></div><p id="musMsg">ابحث عن أغنية في <a href="https://open.spotify.com/search" target="_blank" rel="noopener">Spotify</a> أو <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a> ثم انسخ رابطها والصقه هنا.</p></div></div></div>
 </div>
 <script>
 /* ---------- logic (pure) ---------- */
-const SUBJECTS=[{id:'v',name:'لفظي'},{id:'q',name:'كمي'}];
+const SUBJECTS=[{id:'v',name:'لفظي',url:'https://jadir-ksa.com/learn/section/79'},{id:'q',name:'كمي',url:'https://tiqdr.com/ar/course-section/4rxL3W6Lae'}];
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; // local date, not UTC
 const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -449,7 +609,8 @@ grid.innerHTML=SUBJECTS.map(s=>`<section class="card" data-id="${s.id}">
   <button class="step" data-d="-1" aria-label="إنقاص">−</button>
   <input type="number" inputmode="numeric" min="0" step="1" aria-label="عدد دروس اليوم">
   <button class="step" data-d="1" aria-label="زيادة">+</button></div></div>
-  <p class="life"></p></section>`).join('');
+  <p class="life"></p>
+  <a class="link-btn" href="${s.url}" target="_blank" rel="noopener noreferrer"><span>فتح رابط الدروس</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></section>`).join('');
 function setCount(id,n){n=Math.max(0,Math.floor(Number(n)||0));state.days[today][id].n=n;sync();render()}
 grid.addEventListener('click',e=>{
   const card=e.target.closest('.card');if(!card)return;const id=card.dataset.id;sync();
@@ -514,17 +675,17 @@ function renderCal(){
   const now=new Date(),y=now.getFullYear(),mo=now.getMonth()-calOff,m=new Date(y,mo,1);
   const first=Object.keys(state.days).sort()[0]||today;
   const focused=document.activeElement&&document.activeElement.dataset.k;
-  document.getElementById('calTitle').textContent=m.toLocaleDateString('ar-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
   document.getElementById('calNext').disabled=calOff===0;
   document.getElementById('calPrev').disabled=keyOf(m)<=first.slice(0,8)+'01';
   let h=['ح','ن','ث','ر','خ','ج','س'].map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span>'.repeat(m.getDay());
-  const n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  const n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let fullDays=0;
   for(let i=1;i<=n;i++){
     const k=keyOf(new Date(m.getFullYear(),m.getMonth(),i)),d=state.days[k];
-    const c=success(d)?'full':d&&(d.v.done||d.q.done)?'half':'';
+    const c=success(d)?'full':d&&(d.v.done||d.q.done)?'half':'';if(c==='full')fullDays++;
     h+=`<button type="button" class="d ${c}${k===today?' today':''}${k>today?' future':''}${k===sel?' sel':''}" data-k="${k}" aria-pressed="${k===sel}"${k>today?' disabled':''}>${i}</button>`;
   }
   document.getElementById('calDays').innerHTML=h;
+  {const L='ar-u-ca-gregory-nu-latn';document.getElementById('calTitle').innerHTML=`<span class="ct"><b>${m.toLocaleDateString(L,{month:'long'})}</b><i>${m.toLocaleDateString(L,{year:'numeric'})}</i></span><small>أيام مكتملة: ${fullDays}</small>`}
   if(focused){const f=document.querySelector(`[data-k="${focused}"]`);if(f)f.focus()}
   renderDetail();
 }
@@ -537,8 +698,9 @@ function renderDetail(){
     :`<p class="none">${sel===today?'لم تسجّل أي مذاكرة اليوم بعد':'لا توجد مذاكرة مسجّلة في هذا اليوم'}</p>`);
 }
 document.getElementById('calDays').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){sel=b.dataset.k;renderCal()}});
-document.getElementById('calPrev').onclick=()=>{calOff++;sel=null;renderCal()};
-document.getElementById('calNext').onclick=()=>{if(calOff>0){calOff--;sel=null;renderCal()}};
+function swapMonth(dir){const el=document.getElementById('calDays');el.style.setProperty('--dir',dir);el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}
+document.getElementById('calPrev').onclick=()=>{calOff++;sel=null;renderCal();swapMonth(1)};
+document.getElementById('calNext').onclick=()=>{if(calOff>0){calOff--;sel=null;renderCal();swapMonth(-1)}};
 const calBox=document.getElementById('cal'),scrim=document.getElementById('scrim'),calBtn=document.getElementById('calOpen');
 const tmBox=document.getElementById('tm'),tmBtn=document.getElementById('tmOpen');
 function setPanel(open){
@@ -548,6 +710,7 @@ function setPanel(open){
   document.documentElement.classList.toggle('cal-on',!!open);document.documentElement.classList.toggle('tm-on',open===tmBox);scrim.classList.toggle('open',!!open);
   if(open!==tmBox&&window.musClose)window.musClose();
   if(open===calBox){calOff=0;sel=today;renderCal()}
+  if(open){open.classList.add('enter');clearTimeout(open._enterT);open._enterT=setTimeout(()=>open.classList.remove('enter'),1100)}
 }
 calBtn.onclick=()=>setPanel(calBox.classList.contains('open')?null:calBox);
 document.querySelectorAll('.panel-x').forEach(b=>b.onclick=()=>setPanel(null));
@@ -690,6 +853,7 @@ void main(){
   };
 })();
 // The dial is one shared element: it is measured in both places and animated between them (FLIP).
+function settleVp(cb){let last='',n=0;const t0=performance.now();const f=()=>{const k=innerWidth+'x'+innerHeight;if(k===last)n++;else{n=0;last=k}if(n>=4||performance.now()-t0>800)cb();else requestAnimationFrame(f)};requestAnimationFrame(f)}
 function fsOpen(){
   if(fsBusy||fsBox.classList.contains('open'))return;
   fsBusy=true;
@@ -711,7 +875,7 @@ function fsOpen(){
   };
   // wait for the browser's own fullscreen resize to settle so the dial doesn't jump mid-animation
   try{const r=fsBox.requestFullscreen&&fsBox.requestFullscreen();
-    if(r&&r.then){r.then(()=>requestAnimationFrame(go),go);setTimeout(go,700)}else go()}catch(e){go()}
+    if(r&&r.then){r.then(()=>settleVp(go),go);setTimeout(go,1100)}else go()}catch(e){go()}
 }
 let fsExiting=false,fsFlying=false;
 // Closing happens in two phases so it feels instant and lands exactly:
@@ -756,17 +920,19 @@ $('tmFsBtn').onclick=fsOpen;$('fsX').onclick=fsClose;
 function chime(){
   if(!T.sound||!audio)return;
   const c=audio,t0=c.currentTime+.05;
-  const out=c.createGain();out.gain.value=.55;out.connect(c.destination);
-  const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();   // soft echo
-  dl.delayTime.value=.26;fb.gain.value=.3;wet.gain.value=.35;
-  out.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(c.destination);
-  const notes=[659.25,830.61,987.77,1318.51];                       // E major arpeggio, rising
-  [0,2.2].forEach(off=>notes.forEach((f,i)=>{
-    const t=t0+off+i*.17;
-    [[1,.5,1.5],[2,.18,.7],[2.76,.05,.4]].forEach(([m,a,len])=>{    // fundamental + two bell partials
+  const out=c.createGain();out.gain.value=.5;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2000;lp.Q.value=.2;
+  out.connect(lp);lp.connect(c.destination);
+  const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();   // soft, dark echo
+  dl.delayTime.value=.3;fb.gain.value=.25;wet.gain.value=.22;
+  lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(c.destination);
+  const notes=[392,494,587];                                         // G B D: a calm, open G major, rising
+  [[0,1],[2.6,.7]].forEach(([off,lvl])=>notes.forEach((f,i)=>{
+    const t=t0+off+i*.24,len=1.6;
+    [[1,.3],[2,.05]].forEach(([m,a])=>{                              // pure tone + a faint octave
       const o=c.createOscillator(),g=c.createGain();
       o.type='sine';o.frequency.value=f*m;
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a*.5,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a*lvl,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+len);
       o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05);
     });
   }));
@@ -877,23 +1043,130 @@ function play(u){
   if(!e){msg.textContent='الرابط غير مدعوم. استخدم رابط من Spotify أو YouTube أو SoundCloud.';return}
   box.innerHTML='';const f=document.createElement('iframe');
   f.src=e.src;if(e.h==='yt'){f.style.height='auto';f.style.aspectRatio='16/9'}else f.style.height=e.h>200?'max(300px,min('+e.h+'px,calc(100dvh - 17rem)))':e.h+'px';f.title='مشغل الموسيقى';f.allow='autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';
-  box.appendChild(f);msg.innerHTML=HELP;sync();inp.value=u.trim();
+  box.appendChild(f);msg.innerHTML=HELP;sync();inp.value=u.trim();refreshSave();
   try{localStorage.setItem(KEY,u.trim())}catch(x){}
 }
-function setOpen(o){card.classList.toggle('open',o);card.inert=!o;btn.setAttribute('aria-expanded',o);const t=document.getElementById('tmMus');t&&t.setAttribute('aria-expanded',o)}
-btn.onclick=()=>setOpen(!card.classList.contains('open'));
 $('musGo').onclick=()=>{if(inp.value.trim())play(inp.value)};
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim())play(inp.value)});
-$('musChips').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b)play(b.dataset.u)});
-$('musStop').onclick=()=>{box.innerHTML='';sync()};
-document.addEventListener('click',e=>{const p=e.composedPath();if(card.classList.contains('open')&&!p.includes($('mus'))&&!p.includes($('fsMus'))&&!p.includes($('tmMus')))setOpen(false)});
-window.musClose=()=>setOpen(false);
-const fsBtn=$('fsMus'),tmBtn2=$('tmMus');
+const fsBtn=$('fsMus'),tmBtn2=$('tmMus'),inner=card.firstElementChild,root=document.documentElement;
 [btn,fsBtn,tmBtn2].forEach(b=>b.insertAdjacentHTML('beforeend','<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'));
 function sync(){const on=!!box.firstChild;btn.classList.toggle('on',on);fsBtn.classList.toggle('on',on);tmBtn2.classList.toggle('on',on)}
-fsBtn.onclick=()=>setOpen(!card.classList.contains('open'));
-tmBtn2.onclick=()=>setOpen(!card.classList.contains('open'));
+/* ---- morph: the tapped music button grows into the card, and the card shrinks back into it ---- */
+const rm=matchMedia('(prefers-reduced-motion:reduce)'),phone=matchMedia('(max-width:34rem)');
+const M=12,EASE='cubic-bezier(.32,.72,0,1)';
+let isOpen=false,src=btn,run=null,tok=0;
+const home=()=>root.classList.contains('fs-on')?fsBtn:root.classList.contains('tm-on')?tmBtn2:btn;
+const px=v=>({left:v.left+'px',top:v.top+'px',width:v.width+'px',height:v.height+'px'});
+function stopRun(){if(run){run.forEach(a=>{try{a.cancel()}catch(e){}});run=null}}
+function settle(){stopRun();card.classList.remove('anim');card.style.overflow='';inner.style.width=''}
+function aria(o){[btn,tmBtn2,fsBtn].forEach(b=>b.setAttribute('aria-expanded',o))}
+/* anchor the sheet to the button's corner: grows down if the button is in the top half, up if it is in the bottom half */
+function place(B,below){
+  const vw=root.clientWidth,vh=innerHeight,rem=parseFloat(getComputedStyle(root).fontSize)||16;
+  const W=phone.matches?vw-2*M:Math.min(27*rem,vw-2*M),down=below||(B.top+B.bottom)/2<vh/2,top=below?B.bottom+8:B.top;
+  card.style.cssText='';
+  const left=phone.matches?M:(B.left+B.right)/2>vw/2?Math.max(M,Math.min(B.right-W,vw-M-W)):Math.max(M,Math.min(B.left,vw-M-W));
+  card.style.width=W+'px';card.style.left=left+'px';
+  card.style.maxHeight=Math.max(200,down?vh-top-M:B.bottom-M)+'px';
+  if(down){card.style.top=top+'px'}else{card.style.bottom=(vh-B.bottom)+'px'}
+}
+function open(s){
+  if(isOpen)return;
+  const wasRun=!!run,from=wasRun?card.getBoundingClientRect():null,r0=wasRun?getComputedStyle(card).borderRadius:null;
+  stopRun();tok++;
+  if(src!==s)src.classList.remove('morphing');
+  src=s;isOpen=true;card.inert=false;aria(true);
+  const B=s.getBoundingClientRect();
+  const below=s!==btn;
+  place(B,below);card.classList.add('open');if(!below)s.classList.add('morphing');   // panel buttons stay put: the card starts on top of them and drops away, so nothing flickers
+  if(rm.matches||!B.width)return;
+  const F=card.getBoundingClientRect(),A=from||B;
+  card.classList.add('anim');card.style.overflow='hidden';inner.style.width=(F.width-2)+'px';
+  const a1=card.animate([{...px(A),borderRadius:r0||Math.min(B.width,B.height)/2+'px'},{...px(F),borderRadius:'20px'}],{duration:560,easing:EASE,fill:'both'});
+  const a2=card.animate([{opacity:wasRun?1:0},{opacity:1}],{duration:150,easing:'ease-out',fill:'both'});
+  const a3=inner.animate([{opacity:0},{opacity:1}],{duration:300,delay:180,easing:'ease-out',fill:'both'});
+  run=[a1,a2,a3];a1.onfinish=()=>{if(run&&run[0]===a1)settle()};
+}
+function close(soft){
+  if(!isOpen)return;
+  isOpen=false;card.inert=true;aria(false);
+  const s=src,B=s.getBoundingClientRect(),my=++tok;
+  const done=()=>{if(my!==tok)return;settle();card.style.cssText='';card.classList.remove('open');s.classList.remove('morphing')};
+  const F=card.getBoundingClientRect(),cur=getComputedStyle(card).borderRadius;
+  stopRun();
+  card.classList.add('anim');card.classList.remove('open');
+  if(rm.matches||!B.width||F.width<2){done();return}
+  card.style.overflow='hidden';inner.style.width=(F.width-2)+'px';
+  if(soft){   // the button isn't a stable target (panel is changing): just ease the card away
+    const a=card.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(6px) scale(.98)'}],{duration:200,easing:'ease-out',fill:'both'});
+    run=[a];a.onfinish=()=>{if(run&&run[0]===a)done()};return;
+  }
+  const a1=card.animate([{...px(F),borderRadius:cur},{...px(B),borderRadius:Math.min(B.width,B.height)/2+'px'}],{duration:460,easing:'cubic-bezier(.5,0,.15,1)',fill:'both'});
+  const a2=card.animate([{opacity:1},{opacity:1,offset:.72},{opacity:0}],{duration:460,fill:'both'});
+  const a3=inner.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in',fill:'both'});
+  setTimeout(()=>{if(my===tok)s.classList.remove('morphing')},300);   // button fades back in as the card lands on it
+  run=[a1,a2,a3];a1.onfinish=()=>{if(run&&run[0]===a1)done()};
+}
+const toggle=s=>isOpen?close():open(s);
+btn.onclick=()=>toggle(btn);fsBtn.onclick=()=>toggle(fsBtn);tmBtn2.onclick=()=>toggle(tmBtn2);
+window.musClose=()=>close(true);
+document.addEventListener('click',e=>{const p=e.composedPath();if(isOpen&&!p.includes($('mus'))&&!p.includes(btn)&&!p.includes(fsBtn)&&!p.includes(tmBtn2))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen){close();try{src.focus({preventScroll:true})}catch(x){}}});
+/* timer panel / full screen switching moves the music button: close softly instead of leaving the card stranded */
+new MutationObserver(()=>{if(isOpen&&home()!==src)close(true)}).observe(root,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',()=>{if(isOpen&&!run)place(src.getBoundingClientRect(),src!==btn)});
 try{const v=localStorage.getItem(KEY);if(v)inp.value=v}catch(x){}
+/* ---- saved songs / playlists: name + colour + icon, kept on this device ---- */
+const SKEY='study.mus.saved',COLORS=['#ff9500','#30d158','#0a84ff','#bf5af2','#ff375f','#ffd60a','#64d2ff','#ac8e68'];
+const ICONS={note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+  moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+  book:'<path d="M5 4h13v16H7a2 2 0 01-2-2V4z"/><path d="M5 18a2 2 0 012-2h11"/>',
+  coffee:'<path d="M5 9h11v5a4 4 0 01-4 4H9a4 4 0 01-4-4V9z"/><path d="M16 10h1.5a2.5 2.5 0 010 5H16M8 3v3M12 3v3"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  headphones:'<path d="M4 15v-3a8 8 0 0116 0v3"/><path d="M4 15h3v5H5a1 1 0 01-1-1v-4zM20 15h-3v5h2a1 1 0 001-1v-4z"/>',
+  cloud:'<path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9.5 4 4 0 0117 18H7z"/>'};
+let saved=[];try{saved=JSON.parse(localStorage.getItem(SKEY))||[]}catch(x){}if(!Array.isArray(saved))saved=[];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[k]||ICONS.note)+'</svg>';
+const store=()=>{try{localStorage.setItem(SKEY,JSON.stringify(saved))}catch(x){}};
+function renderSaved(newId){
+  $('musPre').innerHTML=saved.map(s=>`<span class="sv${s.id===newId?' new':''}" style="--c:${COLORS.includes(s.color)?s.color:COLORS[0]}"><button type="button" class="sv-play" data-id="${esc(s.id)}">${ico(s.icon)}<span>${esc(s.name)}</span></button><button type="button" class="sv-x" data-del="${esc(s.id)}" aria-label="حذف ${esc(s.name)}">×</button></span>`).join('');
+}
+$('musPre').addEventListener('click',e=>{
+  const p=e.target.closest('.sv-play');
+  if(p){const s=saved.find(x=>x.id===p.dataset.id);if(s)play(s.url);return}
+  const d=e.target.closest('.sv-x');if(!d)return;
+  if(d.classList.contains('ask')){const id=d.dataset.del,chip=d.closest('.sv');saved=saved.filter(x=>x.id!==id);store();chip.classList.add('out');setTimeout(()=>renderSaved(),240)}
+  else{d.classList.add('ask');d.textContent='حذف؟';clearTimeout(d._t);d._t=setTimeout(()=>{d.classList.remove('ask');d.textContent='×'},2500)}
+});
+const form=$('musForm'),nm=$('svName'),swBox=$('svColors'),icBox=$('svIcons'),sBtn=$('musSave');
+let pc=COLORS[0],pi='note';
+swBox.innerHTML=COLORS.map(c=>`<button type="button" role="radio" style="--c:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
+icBox.innerHTML=Object.keys(ICONS).map(k=>`<button type="button" role="radio" data-i="${k}" aria-label="${k}">${ico(k)}</button>`).join('');
+function paint(){
+  form.style.setProperty('--c',pc);
+  swBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===pc));
+  icBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.i===pi));
+}
+swBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b){pc=b.dataset.c;paint()}});
+icBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b){pi=b.dataset.i;paint()}});
+function closeForm(){form.classList.remove('open');form.inert=true;sBtn.setAttribute('aria-expanded','false')}
+function openForm(){form.classList.add('open');form.inert=false;sBtn.setAttribute('aria-expanded','true');nm.value='';paint();nm.focus({preventScroll:true});setTimeout(()=>{if(form.classList.contains('open'))form.scrollIntoView({block:'nearest',behavior:'smooth'})},380)}
+function refreshSave(){const ok=!!inp.value.trim()&&!!embed(inp.value);sBtn.disabled=!ok;if(!ok)closeForm()}
+sBtn.onclick=()=>form.classList.contains('open')?closeForm():openForm();
+$('svNo').onclick=closeForm;
+inp.addEventListener('input',refreshSave);
+form.addEventListener('submit',e=>{
+  e.preventDefault();const name=nm.value.trim();
+  if(!name){nm.focus();return}
+  if(sBtn.disabled)return;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  saved.push({id,name,color:pc,icon:pi,url:inp.value.trim()});
+  store();renderSaved(id);closeForm();
+});
+renderSaved();
+refreshSave();
 })();
 </script>
 <script>
@@ -907,26 +1180,27 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 uRes;uniform float uT;uniform vec3 uBg;
+uniform vec2 uRes;uniform float uT;uniform vec3 uBg;uniform vec3 uC;
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
   return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
 void main(){
   vec2 fc=gl_FragCoord.xy;float t=uT;
   float xr=(uRes.x-fc.x)/uRes.x;
-  vec2 p=vec2((uRes.x-fc.x)/uRes.y-0.58,(fc.y-0.5*uRes.y)/uRes.y);
+  vec2 p=vec2((uRes.x-fc.x)/uRes.y-uC.x,(fc.y-uC.y*uRes.y)/uRes.y);
   p.x+=0.10*sin(p.y*2.3+t*0.18)+0.05*sin(p.y*5.0-t*0.27);
   p.y+=0.10*(noise(p*1.8+vec2(t*0.05,0.0))-0.5);
   float d=length(p);
   float ph=d*6.0-t*0.04+0.35*noise(p*2.4+vec2(0.0,t*0.04));
   float v=fract(ph);float tri=1.0-abs(2.0*v-1.0);
-  float s=pow(tri,1.25)*0.5;
-  vec3 c=vec3(1.0,0.584,0.0);vec3 deep=mix(uBg,c,0.3);
-  vec3 col=mix(uBg,deep,smoothstep(0.0,0.30,s));col=mix(col,c,smoothstep(0.25,0.50,s));
-  float fade=1.0-smoothstep(0.0,0.65,xr);
-  vec3 o=mix(uBg,col,fade*0.55);
+  float s=pow(tri,2.4);                                   // thin, soft-edged lines instead of wide bands
+  vec3 c=vec3(1.0,0.584,0.0);
+  vec3 col=mix(uBg,c,smoothstep(0.0,1.0,s)*0.6);         // dim amber: the lines never reach full orange
+  vec2 q=vec2(uRes.x-fc.x-uC.x*uRes.y,fc.y-uC.y*uRes.y);
+  float fade=uC.z>0.5?(1.0-smoothstep(0.0,0.95,(uRes.y-fc.y)/uRes.y))*(1.0-0.85*smoothstep(0.1,0.6,abs(q.x)/uRes.x)):1.0-smoothstep(0.0,0.65,xr);
+  vec3 o=mix(uBg,col,fade*0.9);
   float g=fract(sin(dot(fc+vec2(mod(floor(uT*24.0),97.0)*13.7,mod(floor(uT*24.0),89.0)*7.3),vec2(12.9898,78.233)))*43758.5453)-0.5;
-  o+=g*(0.05+0.07*fade);
+  o+=g*(0.04+0.055*fade);
   gl_FragColor=vec4(o,1.0);
 }`;
 const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);return x};
@@ -937,19 +1211,21 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
 gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-const uR=gl.getUniformLocation(pr,'uRes'),uT=gl.getUniformLocation(pr,'uT'),uB=gl.getUniformLocation(pr,'uBg');
+const uR=gl.getUniformLocation(pr,'uRes'),uT=gl.getUniformLocation(pr,'uT'),uB=gl.getUniformLocation(pr,'uBg'),uC=gl.getUniformLocation(pr,'uC'),ringEl=box.querySelector('.ring'),phoneMq=matchMedia('(max-width:34rem)');
 const rm=matchMedia('(prefers-reduced-motion:reduce)');
 let bg=[.05,.05,.05],last=0,n=0,key='';const t0=performance.now();
 function draw(now){
   const k=Math.min(devicePixelRatio||1,1.5)*.6,w=Math.max(2,box.clientWidth*k|0),h=Math.max(2,box.clientHeight*k|0);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
   if(n++%20===0){const m=getComputedStyle(box).backgroundColor.match(/[\d.]+/g);if(m)bg=[m[0]/255,m[1]/255,m[2]/255]}
+  if(phoneMq.matches){const br=box.getBoundingClientRect();gl.uniform3f(uC,br.width/2/(br.height||1),1,1)}else gl.uniform3f(uC,.58,.5,0);
   gl.uniform2f(uR,w,h);gl.uniform1f(uT,rm.matches?20:(now-t0)/1000);gl.uniform3f(uB,bg[0],bg[1],bg[2]);
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function loop(now){
   requestAnimationFrame(loop);
   if(document.hidden||!box.classList.contains('lit')||now-last<50)return;
+  if(document.documentElement.classList.contains('cal-on')&&matchMedia('(max-width:64rem)').matches)return;   // covered by a full-screen panel: skip drawing so the open/close animation gets every frame
   const fs=document.getElementById('tmFs');if(fs&&fs.classList.contains('open'))return;
   if(rm.matches){const k2=box.clientWidth+'x'+box.clientHeight+getComputedStyle(box).backgroundColor;if(k2===key)return;key=k2}
   last=now;draw(now);
@@ -958,44 +1234,54 @@ requestAnimationFrame(loop);
 })();
 </script>
 <script>
-// UI sound effects: synthesized live (no files), soft, round and cozy. They follow the timer's sound switch.
+// UI sound effects: synthesized live (no files). Calm, low and dry: soft sine "pillow" notes, no pitch slides, short tails.
+// They follow the timer's sound switch.
 var sfx=(()=>{
   let last=0,bus=null,busCtx=null;
   function ctx(){
     try{if(typeof T!=='undefined'&&!T.sound)return null;audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume();return audio}catch(e){return null}
   }
-  // warm output bus: low-pass to roll off brightness + a faint, dark echo for a cozy room feel
+  // warm bus: low-pass rolls off brightness, plus a very faint dark room tail
   function out(c){
     if(bus&&busCtx===c)return bus;
-    const inp=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.3;
+    const inp=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;lp.Q.value=.2;
     inp.connect(lp);lp.connect(c.destination);
     const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain(),dlp=c.createBiquadFilter();
-    dl.delayTime.value=.13;fb.gain.value=.28;wet.gain.value=.22;dlp.type='lowpass';dlp.frequency.value=1400;
+    dl.delayTime.value=.16;fb.gain.value=.2;wet.gain.value=.1;dlp.type='lowpass';dlp.frequency.value=1100;
     lp.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(wet);wet.connect(c.destination);
     bus=inp;busCtx=c;return bus;
   }
-  // soft sine "pillow" tone: slow-ish attack, long smooth decay, a whisper of 2nd harmonic for warmth
+  // soft sine note: gentle attack, smooth decay, a whisper of 2nd harmonic. f2 (optional) is a slight pitch sag, used only by the dial tick.
   function tone(c,t,f,dur,vol,f2){
-    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),atk=.018;
+    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),atk=.014;
     o.type='sine';o2.type='sine';o.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*2,t);
     if(f2){o.frequency.exponentialRampToValueAtTime(f2,t+dur);o2.frequency.exponentialRampToValueAtTime(f2*2,t+dur)}
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    g2.gain.value=.12;
+    g2.gain.value=.07;
     o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out(c));
     o.start(t);o2.start(t);o.stop(t+dur+.03);o2.stop(t+dur+.03);
   }
   const run=(fn,gap)=>(...a)=>{const now=performance.now();if(now-last<(gap||40))return;const c=ctx();if(!c)return;last=now;fn(c,c.currentTime+.005,...a)};
   const api={
-    tap:run((c,t)=>{tone(c,t,392,.22,.05,370)}),
-    plus:run((c,t)=>{tone(c,t,440,.24,.05,494)}),
-    minus:run((c,t)=>{tone(c,t,392,.24,.05,349)}),
-    up:run((c,t)=>{tone(c,t,523,.34,.055);tone(c,t+.1,784,.5,.05)}),
-    down:run((c,t)=>{tone(c,t,440,.3,.045);tone(c,t+.1,330,.42,.04)}),
-    start:run((c,t)=>{tone(c,t,392,.3,.05);tone(c,t+.11,587,.5,.05)}),
-    pause:run((c,t)=>{tone(c,t,587,.3,.045);tone(c,t+.11,392,.5,.045)}),
-    reset:run((c,t)=>{tone(c,t,440,.4,.04,294)}),
-    // dial detents: a muted, wooden "tok" (low sine that sags in pitch), a little rounder on every 5th
-    tick:run((c,t,m)=>{const big=m%5===0;tone(c,t,big?300:240+(m%5)*6,big?.16:.1,big?.07:.04,big?240:200)},16)
+    tap:run((c,t)=>{tone(c,t,330,.16,.035)}),
+    plus:run((c,t)=>{tone(c,t,392,.18,.035)}),
+    minus:run((c,t)=>{tone(c,t,294,.2,.035)}),
+    up:run((c,t)=>{tone(c,t,392,.3,.04);tone(c,t+.09,587,.45,.035)}),
+    down:run((c,t)=>{tone(c,t,440,.25,.032);tone(c,t+.09,294,.38,.03)}),
+    start:run((c,t)=>{tone(c,t,330,.28,.04);tone(c,t+.1,494,.45,.035)}),
+    pause:run((c,t)=>{tone(c,t,494,.26,.035);tone(c,t+.1,330,.4,.032)}),
+    reset:run((c,t)=>{tone(c,t,294,.3,.032)}),
+    // panels (clock / calendar / full screen): a soft open and close
+    open:run((c,t)=>{tone(c,t,294,.26,.03);tone(c,t+.08,440,.4,.028)}),
+    close:run((c,t)=>{tone(c,t,440,.22,.027);tone(c,t+.08,294,.34,.026)}),
+    // calendar: month steps and day picks (a gentle pentatonic note per date, so scrolling through days sounds like a little melody)
+    next:run((c,t)=>{tone(c,t,349,.16,.03);tone(c,t+.07,440,.24,.028)}),
+    prev:run((c,t)=>{tone(c,t,440,.16,.03);tone(c,t+.07,349,.24,.028)}),
+    pick:run((c,t,i)=>{const N=[330,370,415,494,554];tone(c,t,N[((i||1)-1)%5],.2,.032)}),
+    // hover: barely-there, one short low note
+    hover:run((c,t)=>{if(c.state==='running')tone(c,t,440,.07,.012)},90),
+    // dial detents: a muted wooden "tok" (low sine with a small pitch sag), a little rounder on every 5th
+    tick:run((c,t,m)=>{const big=m%5===0;tone(c,t,big?280:230+(m%5)*5,big?.14:.09,big?.055:.03,big?235:195)},16)
   };
   document.addEventListener('click',e=>{
     if(!e.isTrusted)return;
@@ -1003,10 +1289,24 @@ var sfx=(()=>{
     if(!b||b.disabled||b.closest('[inert]'))return;
     if(b.id==='tmGo'||b.id==='fsGo')return typeof T!=='undefined'&&T.run?api.pause():api.start();
     if(b.id==='tmReset'||b.id==='fsReset')return api.reset();
+    if(b.id==='calPrev')return api.prev();
+    if(b.id==='calNext')return api.next();
+    if(b.matches('button.d'))return api.pick(parseInt(b.textContent,10));
+    if(b.id==='calOpen'||b.id==='tmOpen')return b.getAttribute('aria-expanded')==='true'?api.close():api.open();   // state before the click
+    if(b.id==='tmFsBtn')return api.open();
+    if(b.id==='fsX'||b.matches('.panel-x'))return api.close();
     if(b.matches('.check'))return b.getAttribute('aria-pressed')==='true'?api.down():api.up();
     if(b.matches('.step'))return b.textContent.includes('+')?api.plus():api.minus();
     api.tap();
   },true);
+  // hover (mouse only) on the card buttons, link buttons, clock and calendar controls
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse')return;
+    const el=e.target.closest&&e.target.closest('.link-btn,.check,.step,.icon-btn,.nav,button.d,.seg button,.chips button,.acts button,.snd');
+    if(!el||el.disabled)return;
+    if(e.relatedTarget&&el.contains(e.relatedTarget))return;
+    api.hover();
+  });
   return api;
 })();
 </script>
@@ -1062,6 +1362,88 @@ var sfx=(()=>{
     }catch(err){}
   }
   setInterval(tick,250);tick();
+})();
+</script>
+<script>
+// Home background ripples: the full-screen timer's ring shader, neutral grey and very low contrast.
+(function(){
+const cv=document.createElement('canvas');cv.id='homeFx';cv.setAttribute('aria-hidden','true');document.body.insertBefore(cv,document.body.firstChild);
+const gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl){cv.remove();return}
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform float uT;uniform vec3 uBg;uniform vec3 uFg;uniform float uA;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  float asp=uRes.x/uRes.y;
+  float r=length(uv)/length(vec2(0.5*asp,0.5));
+  float t=uT;
+  vec2 p=uv;
+  p.x+=0.10*sin(p.y*2.3+t*0.18)+0.05*sin(p.y*5.0-t*0.27);
+  p.y+=0.10*(noise(p*1.8+vec2(t*0.05,0.0))-0.5);
+  float d=length(p);
+  float ph=d*6.0-t*0.04+0.35*noise(p*2.4+vec2(0.0,t*0.04));
+  float v=fract(ph);
+  float tri=1.0-abs(2.0*v-1.0);
+  vec2 q=abs(uv)/vec2(0.5*asp,0.5);
+  float mask=smoothstep(0.3,0.95,q.x*q.y)*smoothstep(0.35,1.0,r);   // strongest in the four corners, gone along the middle of the edges
+  float s=pow(tri,2.2)*mask;
+  vec3 col=mix(uBg,uFg,s*uA);
+  col+=(hash(gl_FragCoord.xy+t)-0.5)/200.0;
+  gl_FragColor=vec4(col,1.0);
+}`;
+const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);return x};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
+gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n),uR=U('uRes'),uT=U('uT'),uB=U('uBg'),uF=U('uFg'),uA=U('uA');
+const rm=matchMedia('(prefers-reduced-motion:reduce)');
+let bg=[0,0,0],fg=[.9,.9,.9],amp=.11,last=0,n=0,t0=performance.now(),shown=false;
+const rgb=c=>(c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(v=>v/255);
+function theme(){
+  bg=rgb(getComputedStyle(document.body).backgroundColor);fg=rgb(getComputedStyle(document.body).color);
+  amp=(bg[0]+bg[1]+bg[2])/3<.5?.075:.04;   // dark theme: a touch brighter than the page; light theme: a touch darker
+}
+function draw(now){
+  const k=.4*Math.min(devicePixelRatio||1,2),w=Math.max(2,innerWidth*k|0),h=Math.max(2,innerHeight*k|0);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+  if(n++%30===0)theme();
+  gl.uniform2f(uR,w,h);gl.uniform1f(uT,rm.matches?30:(now-t0)/1000*.9);
+  gl.uniform3f(uB,bg[0],bg[1],bg[2]);gl.uniform3f(uF,fg[0],fg[1],fg[2]);gl.uniform1f(uA,amp);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(!shown){shown=true;requestAnimationFrame(()=>cv.classList.add('on'))}
+}
+function loop(now){
+  requestAnimationFrame(loop);
+  if(document.hidden||now-last<33)return;                                   // ~30 fps is plenty for slow drift
+  const fs=document.getElementById('tmFs');if(fs&&fs.classList.contains('open'))return;   // the full-screen timer has its own shader
+  if(document.documentElement.classList.contains('cal-on')&&matchMedia('(max-width:64rem)').matches)return;   // covered by a full-screen panel
+  if(rm.matches&&shown)return;
+  last=now;draw(now);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* dock: .dock-pill is display:contents by default (CSS below). On phones the music button sits in the bottom dock with the calendar and timer buttons; on bigger screens it goes back to its floating spot */
+(()=>{
+  const mq=matchMedia('(max-width:34rem)'),btn=document.getElementById('musBtn'),acts=document.querySelector('.actions'),mus=document.getElementById('mus');
+  if(!btn||!acts||!mus)return;
+  const place=()=>{if(mq.matches){if(btn.parentNode!==acts)acts.appendChild(btn)}else if(btn.parentNode!==mus)mus.insertBefore(btn,mus.firstChild)};
+  const pill=document.createElement('div');pill.className='dock-pill';   // display:contents except on phones, so bigger screens are unchanged
+  ['tmOpen','calOpen'].forEach(id=>{const b=document.getElementById(id);b&&pill.appendChild(b)});
+  acts.appendChild(pill);
+  place();
+  mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);
 })();
 </script>
 </body>
