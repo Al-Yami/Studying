@@ -529,6 +529,45 @@ html.tm-on #musBtn{display:none}
 /* home background: faint, dark ripples (same family as the full-screen timer, but neutral and very quiet) */
 #homeFx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
 #homeFx.on{opacity:1}
+/* dramatic overlay: always dark, whatever the theme */
+#fx{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:1.5rem;background:#060203;color:#fff;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .6s ease,visibility 0s .6s}
+#fx.open{visibility:visible;opacity:1;transition:opacity .45s ease}
+#fxBg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity 1s ease}
+#fx.open #fxBg{opacity:.6}
+.fx-in{position:relative;z-index:1;display:grid;justify-items:center;gap:1rem;max-width:26rem;text-align:center}
+#fx.open.fx-warn .fx-in{animation:fxShake .75s cubic-bezier(.36,.07,.19,.97) .4s both}
+@keyframes fxShake{10%,90%{transform:translate3d(-2px,0,0)}20%,80%{transform:translate3d(4px,0,0)}30%,50%,70%{transform:translate3d(-9px,0,0)}40%,60%{transform:translate3d(9px,0,0)}}
+#fx.open .fx-in>*{animation:fxRise .9s cubic-bezier(.16,1,.3,1) backwards}
+#fx.open .fx-in>:nth-child(2){animation-delay:.12s}
+#fx.open .fx-in>:nth-child(3){animation-delay:.3s}
+#fx.open .fx-in>:nth-child(4){animation-delay:.5s}
+#fx.open .fx-in>:nth-child(5){animation-delay:.9s}
+@keyframes fxRise{from{opacity:0;translate:0 18px}}
+.fx-flame{position:relative;width:9rem;height:9rem;display:grid;place-items:center}
+.fx-flame svg{width:7rem;height:7rem}
+.fx-warn .fx-flame svg{filter:hue-rotate(-18deg) saturate(1.4) drop-shadow(0 0 22px rgba(255,50,30,.85));animation:fxFlick 1.3s linear infinite}
+@keyframes fxFlick{0%{transform:scale(1) rotate(-4deg);opacity:1}18%{transform:scale(.76);opacity:.5}38%{transform:scale(1.06) rotate(3deg);opacity:.95}58%{transform:scale(.68);opacity:.38}78%{transform:scale(.97) rotate(-2deg);opacity:.85}100%{transform:scale(.8);opacity:.6}}
+.fx-lost .fx-flame svg{filter:drop-shadow(0 0 22px rgba(255,149,0,.8))}
+#fx.open.fx-lost .fx-flame svg{animation:fxDie 2.4s cubic-bezier(.4,0,.6,1) .5s forwards}
+@keyframes fxDie{0%{transform:none;filter:drop-shadow(0 0 22px rgba(255,149,0,.8));opacity:1}30%{transform:scale(.9) rotate(-3deg);opacity:.8}60%{transform:scale(.7) rotate(2deg);filter:grayscale(.6) brightness(.8);opacity:.5}100%{transform:scale(.55) translateY(14px);filter:grayscale(1) brightness(.45);opacity:.22}}
+.fx-flame i{display:none;position:absolute;left:50%;bottom:30%;width:2.4rem;height:2.4rem;margin-left:-1.2rem;border-radius:50%;background:radial-gradient(circle,rgba(200,200,210,.4),transparent 70%);filter:blur(6px);opacity:0}
+#fx.open.fx-lost .fx-flame i{display:block;animation:fxSmoke 3.2s ease-out infinite;animation-delay:calc(1.3s + var(--d))}
+@keyframes fxSmoke{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.85}100%{opacity:0;transform:translate(var(--x),-8rem) scale(2.4)}}
+.fx-num{display:flex;align-items:baseline;gap:.5rem;line-height:1}
+.fx-num b{font-size:4.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.fx-num span{font-size:1.25rem;font-weight:600;opacity:.8}
+.fx-warn .fx-num{color:#ff453a;text-shadow:0 0 28px rgba(255,69,58,.7)}
+.fx-warn .fx-num b{animation:fxTrem .12s linear infinite alternate}
+@keyframes fxTrem{from{transform:translate(-1px,0)}to{transform:translate(1px,1px)}}
+.fx-lost .fx-num{color:#8e8e93}
+#fx h2{font-size:clamp(1.9rem,7vw,2.6rem);font-weight:700;line-height:1.2}
+.fx-warn h2{text-shadow:0 0 30px rgba(255,69,58,.55)}
+#fx p#fxP{color:rgba(255,255,255,.74);font-size:1.0625rem;line-height:1.9}
+#fxOk{height:3.25rem;padding:0 2rem;margin-top:.5rem;border-radius:2rem;font-size:1.0625rem;font-weight:600;transition:opacity .3s,transform .1s ease-out}
+.fx-warn #fxOk{background:#ff453a;color:#fff}
+.fx-lost #fxOk{background:#fff;color:#000}
+#fxOk:disabled{opacity:.35;cursor:default}
+@media (prefers-reduced-motion:reduce){.fx-warn .fx-flame svg,.fx-warn .fx-num b,#fx.open .fx-in,#fx.open .fx-in>*,#fx.open.fx-lost .fx-flame svg,#fx.open.fx-lost .fx-flame i{animation:none!important}.fx-lost .fx-flame svg{filter:grayscale(1) brightness(.5);opacity:.3}}
 /* hide every scrollbar (page, panels, menus); scrolling itself still works */
 html,body,*{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
@@ -568,6 +607,7 @@ html{overflow-x:hidden}
 <form id="musForm" autocomplete="off" inert><div class="sv-clip"><div class="sv-box"><input id="svName" type="text" maxlength="24" placeholder="اسم الأغنية أو القائمة" aria-label="الاسم"><div class="sv-sw" id="svColors" role="radiogroup" aria-label="اللون"></div><div class="sv-ic" id="svIcons" role="radiogroup" aria-label="الأيقونة"></div><div class="sv-act"><button type="submit" id="svOk">حفظ</button><button type="button" id="svNo">إلغاء</button></div></div></div></form>
 <div id="musBox"></div><p id="musMsg">ابحث عن أغنية في <a href="https://open.spotify.com/search" target="_blank" rel="noopener">Spotify</a> أو <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a> ثم انسخ رابطها والصقه هنا.</p></div></div></div>
 </div>
+<div id="fx" role="alertdialog" aria-modal="true" aria-labelledby="fxT" aria-hidden="true" inert><div class="fx-in"><div class="fx-flame"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff9500" d="M12 2.5c.4 3-1.2 4.8-2.8 6.6C7.6 10.9 6 12.7 6 15.5 6 19 8.7 21.5 12 21.5s6-2.5 6-6c0-2.4-1.1-4.2-2.3-5.6-.3 1.3-1 2.3-2 2.8.4-3.5-.6-7.2-1.7-10.2z"/><path fill="#ffcc00" d="M12 21.5c-1.9 0-3.2-1.3-3.2-3.1 0-1.7 1.1-2.8 2.2-4 .3 1 .9 1.6 1.6 1.9.1-1.2.5-2.2 1.2-3 1.1 1.3 1.9 2.7 1.9 4.6 0 2-1.6 3.6-3.7 3.6z"/></svg><i style="--x:-1.2rem;--d:.0s"></i><i style="--x:.8rem;--d:.7s"></i><i style="--x:-.3rem;--d:1.4s"></i><i style="--x:1.4rem;--d:2.1s"></i></div><p class="fx-num"><b id="fxN">0</b><span>يوم</span></p><h2 id="fxT"></h2><p id="fxP"></p><button type="button" id="fxOk" disabled></button></div></div>
 <script>
 /* ---------- logic (pure) ---------- */
 const SUBJECTS=[{id:'v',name:'لفظي',url:'https://jadir-ksa.com/learn/section/79'},{id:'q',name:'كمي',url:'https://tiqdr.com/ar/course-section/4rxL3W6Lae'}];
@@ -578,25 +618,28 @@ const emptyDay=()=>({v:{done:false,n:0},q:{done:false,n:0}});
 const success=day=>!!(day&&day.v.done&&day.q.done);
 function lifetime(days,id){let t=0;for(const k in days)t+=days[k][id].n;return t}
 // Walk every calendar day from first record to today. One miss is forgiven; two in a row reset.
+// Also reports: miss = missed days in a row right before today (1 = the grace day is being used),
+// missKey = the date of the latest missed day, lost = the most recent streak that was wiped out {len, at}.
+const GRACE=2; // missed days in a row that are forgiven; the next one wipes the streak
 function streaks(days,today){
-  const keys=Object.keys(days).sort();let cur=0,best=0,miss=0;
-  if(!keys.length)return{cur,best};
+  const keys=Object.keys(days).sort();let cur=0,best=0,miss=0,lost=null,missKey=null;
+  if(!keys.length)return{cur,best,miss,lost,missKey};
   for(let d=parse(keys[0]);keyOf(d)<=today;d.setDate(d.getDate()+1)){
     const k=keyOf(d);
     if(success(days[k])){cur++;miss=0;best=Math.max(best,cur)}
-    else if(k!==today){miss++;if(miss>=2)cur=0} // today isn't over yet
+    else if(k!==today){miss++;missKey=k;if(miss>GRACE){if(cur>0)lost={len:cur,at:k};cur=0}} // today isn't over yet
   }
-  return{cur,best};
+  return{cur,best,miss,lost,missKey};
 }
 /* ---------- storage ---------- */
 const KEY='studyTracker.v1';
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)return s}catch(e){}return{days:{},longest:0}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-let state=load(),today;
+let state=load(),today,SI={miss:0,lost:null,missKey:null};
 function sync(){ // ensures exactly one record for today and refreshes derived values
   today=keyOf(new Date());
   if(!state.days[today])state.days[today]=emptyDay();
-  const s=streaks(state.days,today);
+  const s=streaks(state.days,today);SI=s;
   state.current=s.cur;state.longest=Math.max(state.longest||0,s.best);state.lastActive=today;
   save();
 }
@@ -719,7 +762,7 @@ document.addEventListener('click',e=>{
   const path=e.composedPath();
   if(document.querySelector('.cal.open')&&![calBox,calBtn,tmBox,tmBtn,document.getElementById('tmFs'),document.getElementById('mus')].some(el=>path.includes(el)))setPanel(null);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(amb&&amb.closeMenus())return;if($('tmFs').classList.contains('open'))fsClose();else setPanel(null)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(fxOpen)return;if(amb&&amb.closeMenus())return;if($('tmFs').classList.contains('open'))fsClose();else setPanel(null)}});
 /* ---------- timer ---------- */
 const TKEY='studyTimer.v1';
 let T={mode:'down',secs:1500,sound:true,run:false,start:0,acc:0,done:false},audio;
@@ -976,7 +1019,7 @@ $('tmGo').onclick=()=>{
   else{if(T.done){T.acc=0;T.done=false}T.start=Date.now();T.run=true}
   saveT();drawT();
 };
-var amb=null;
+var amb=null,fxBg={start(){},stop(){}};
 // Set the countdown straight from the dial: click or drag around the face (1-60 min), arrow keys also work
 (function(){
   const el=$('tmTime');let drag=false,prev=1;
@@ -1013,11 +1056,49 @@ var amb=null;
     e.preventDefault();prev=cur();apply(Math.min(60,Math.max(1,prev+d)));
   });
 })();
-sync();render();
+/* ---------- dramatic streak events ---------- */
+let fxOpen=false,fxT=0,fxR=0;
+function showFx(kind,n,m){
+  const el=$('fx'),ok=$('fxOk'),num=$('fxN'),lost=kind==='lost';
+  fxOpen=true;cancelAnimationFrame(fxR);clearInterval(fxT);
+  el.className=lost?'fx-lost':'fx-warn';
+  $('fxT').textContent=lost?'انطفأت الشعلة':m>=2?'كدت تخسرها!':'انتبه، فاتك يوم!';
+  $('fxP').textContent=lost
+    ?`ضاعت سلسلة الـ${n} يوم لأنك فوّتّ ثلاثة أيام ورا بعض. تبدأ من الصفر الحين… وهالمرة لا تخليها تنطفئ.`
+    :m>=2?`فاتك يومين ورا بعض، وهذا آخر يوم سماح. سلسلتك (${n} يوم) معلّقة بخيط رفيع… لو فاتك اليوم كمان، كل شي ينتهي.`
+    :`فاتك أمس وما ذاكرت، وراح أول يوم من أيام السماح (عندك يومين). سلسلتك (${n} يوم) في خطر… لا تخليها تتكرر.`;
+  num.textContent=n;
+  el.inert=false;el.setAttribute('aria-hidden','false');
+  requestAnimationFrame(()=>el.classList.add('open'));
+  fxBg.start(lost?'lost':'warn');
+  if(lost){ // the number drains to zero while the flame dies
+    const t0=performance.now()+1100,dur=1700;
+    const f=now=>{const k=Math.min(1,Math.max(0,(now-t0)/dur));num.textContent=Math.round(n*(1-k*k*(3-2*k)));if(k<1)fxR=requestAnimationFrame(f)};
+    fxR=requestAnimationFrame(f);
+  }
+  const label=lost?'أبدأ من جديد':'فهمت، ما راح أكررها';let c=3;
+  ok.disabled=true;ok.textContent=`${label} (${c})`;   // a few seconds to actually read it
+  fxT=setInterval(()=>{c--;if(c>0)ok.textContent=`${label} (${c})`;else{clearInterval(fxT);ok.textContent=label;ok.disabled=false;try{ok.focus({preventScroll:true})}catch(e){}}},1000);
+  try{typeof sfx!=='undefined'&&(lost?sfx.lost():sfx.warn())}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(lost?[300,120,300,120,700]:[140,80,140])}catch(e){}
+}
+$('fxOk').onclick=()=>{const el=$('fx');cancelAnimationFrame(fxR);el.classList.remove('open');el.inert=true;el.setAttribute('aria-hidden','true');fxOpen=false;setTimeout(()=>{if(!fxOpen)fxBg.stop()},700)};
+function checkEvents(){
+  if(fxOpen)return;
+  const first=!state.ack,a=state.ack||(state.ack={w:'',l:''});
+  const old=new Date();old.setDate(old.getDate()-3);
+  if(SI.lost&&SI.lost.len>=2&&a.l!==SI.lost.at){
+    a.l=SI.lost.at;save();
+    if(!first||SI.lost.at>=keyOf(old)){showFx('lost',SI.lost.len);return}
+  }
+  if(SI.miss>=1&&SI.miss<=GRACE&&state.current>=2&&a.w!==SI.missKey){a.w=SI.missKey;save();showFx('warn',state.current,SI.miss)}
+  else if(first)save();
+}
+sync();render();setTimeout(checkEvents,700);
 setInterval(drawT,250);drawT();
 // Roll over at midnight and when returning to the tab
-setInterval(()=>{if(keyOf(new Date())!==today){sync()}render()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();render()}});
+setInterval(()=>{if(keyOf(new Date())!==today){sync()}render();checkEvents()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();render();checkEvents()}});
 </script>
 <script>
 (function(){
@@ -1180,7 +1261,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 uRes;uniform float uT;uniform vec3 uBg;uniform vec3 uC;
+uniform vec2 uRes;uniform float uT;uniform vec3 uBg;uniform vec3 uC;uniform vec3 uCol;
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
   return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
@@ -1194,7 +1275,7 @@ void main(){
   float ph=d*6.0-t*0.04+0.35*noise(p*2.4+vec2(0.0,t*0.04));
   float v=fract(ph);float tri=1.0-abs(2.0*v-1.0);
   float s=pow(tri,2.4);                                   // thin, soft-edged lines instead of wide bands
-  vec3 c=vec3(1.0,0.584,0.0);
+  vec3 c=uCol;
   vec3 col=mix(uBg,c,smoothstep(0.0,1.0,s)*0.6);         // dim amber: the lines never reach full orange
   vec2 q=vec2(uRes.x-fc.x-uC.x*uRes.y,fc.y-uC.y*uRes.y);
   float fade=uC.z>0.5?(1.0-smoothstep(0.0,0.95,(uRes.y-fc.y)/uRes.y))*(1.0-0.85*smoothstep(0.1,0.6,abs(q.x)/uRes.x)):1.0-smoothstep(0.0,0.65,xr);
@@ -1211,7 +1292,7 @@ if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
 gl.useProgram(pr);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-const uR=gl.getUniformLocation(pr,'uRes'),uT=gl.getUniformLocation(pr,'uT'),uB=gl.getUniformLocation(pr,'uBg'),uC=gl.getUniformLocation(pr,'uC'),ringEl=box.querySelector('.ring'),phoneMq=matchMedia('(max-width:34rem)');
+const uR=gl.getUniformLocation(pr,'uRes'),uT=gl.getUniformLocation(pr,'uT'),uB=gl.getUniformLocation(pr,'uBg'),uC=gl.getUniformLocation(pr,'uC'),uK=gl.getUniformLocation(pr,'uCol'),ringEl=box.querySelector('.ring'),phoneMq=matchMedia('(max-width:34rem)');
 const rm=matchMedia('(prefers-reduced-motion:reduce)');
 let bg=[.05,.05,.05],last=0,n=0,key='';const t0=performance.now();
 function draw(now){
@@ -1219,12 +1300,12 @@ function draw(now){
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
   if(n++%20===0){const m=getComputedStyle(box).backgroundColor.match(/[\d.]+/g);if(m)bg=[m[0]/255,m[1]/255,m[2]/255]}
   if(phoneMq.matches){const br=box.getBoundingClientRect();gl.uniform3f(uC,br.width/2/(br.height||1),1,1)}else gl.uniform3f(uC,.58,.5,0);
-  gl.uniform2f(uR,w,h);gl.uniform1f(uT,rm.matches?20:(now-t0)/1000);gl.uniform3f(uB,bg[0],bg[1],bg[2]);
+  gl.uniform3f(uK,...(box.classList.contains('danger')?[1,.27,.23]:[1,.584,0]));gl.uniform2f(uR,w,h);gl.uniform1f(uT,rm.matches?20:(now-t0)/1000);gl.uniform3f(uB,bg[0],bg[1],bg[2]);
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function loop(now){
   requestAnimationFrame(loop);
-  if(document.hidden||!box.classList.contains('lit')||now-last<50)return;
+  if(document.hidden||!(box.classList.contains('lit')||box.classList.contains('danger'))||now-last<50)return;
   if(document.documentElement.classList.contains('cal-on')&&matchMedia('(max-width:64rem)').matches)return;   // covered by a full-screen panel: skip drawing so the open/close animation gets every frame
   const fs=document.getElementById('tmFs');if(fs&&fs.classList.contains('open'))return;
   if(rm.matches){const k2=box.clientWidth+'x'+box.clientHeight+getComputedStyle(box).backgroundColor;if(k2===key)return;key=k2}
@@ -1281,7 +1362,10 @@ var sfx=(()=>{
     // hover: barely-there, one short low note
     hover:run((c,t)=>{if(c.state==='running')tone(c,t,440,.07,.012)},90),
     // dial detents: a muted wooden "tok" (low sine with a small pitch sag), a little rounder on every 5th
-    tick:run((c,t,m)=>{const big=m%5===0;tone(c,t,big?280:230+(m%5)*5,big?.14:.09,big?.055:.03,big?235:195)},16)
+    tick:run((c,t,m)=>{const big=m%5===0;tone(c,t,big?280:230+(m%5)*5,big?.14:.09,big?.055:.03,big?235:195)},16),
+    // streak events: low, uneasy and slow
+    warn:run((c,t)=>{tone(c,t,98,1.6,.09);tone(c,t,104,1.6,.08);tone(c,t+.6,73,1.8,.08);tone(c,t+1.1,98,1.4,.06,92)},0),
+    lost:run((c,t)=>{tone(c,t,64,1.4,.14,38);[392,330,262,196].forEach((f,i)=>tone(c,t+.5+i*.42,f,.9,.06,f*.96))},0)
   };
   document.addEventListener('click',e=>{
     if(!e.isTrusted)return;
@@ -1431,6 +1515,74 @@ function loop(now){
   last=now;draw(now);
 }
 requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// Overlay background: the full-screen timer's ring shader, red for the warning, fire-orange fading to ash grey for a lost streak.
+(function(){
+const el=document.getElementById('fx');if(!el)return;
+let cv,gl,u={},raf=0,run=false,t0=0,kind='warn',ok=null;
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;uniform float uT;uniform float uE;uniform vec3 uC;uniform vec3 uBg;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  float asp=uRes.x/uRes.y;
+  float r=length(uv)/length(vec2(0.5*asp,0.5));
+  float t=uT;
+  vec2 p=uv;
+  p.x+=0.10*sin(p.y*2.3+t*0.18)+0.05*sin(p.y*5.0-t*0.27);
+  p.y+=0.10*(noise(p*1.8+vec2(t*0.05,0.0))-0.5);
+  float d=length(p);
+  float ph=d*6.0-t*0.06+0.35*noise(p*2.4+vec2(0.0,t*0.04));
+  float v=fract(ph);
+  float tri=1.0-abs(2.0*v-1.0);
+  float mask=smoothstep(0.3,1.05,r);
+  float s=pow(tri,2.4)*(0.35+0.65*mask);
+  vec3 col=mix(uBg,uC,s*0.8);
+  col=mix(col,mix(uC,vec3(1.0),0.3),smoothstep(0.75,1.0,s)*0.5);
+  col=mix(uBg,col,mask*uE+(1.0-mask)*uE*0.35);
+  col+=(hash(gl_FragCoord.xy+t)-0.5)/160.0;
+  gl_FragColor=vec4(col,1.0);
+}`;
+function init(){
+  if(ok!==null)return ok;
+  try{
+    cv=document.createElement('canvas');cv.id='fxBg';cv.setAttribute('aria-hidden','true');
+    gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl)throw 0;
+    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw 0;
+    gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const l=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+    ['uRes','uT','uE','uC','uBg'].forEach(n=>u[n]=gl.getUniformLocation(pr,n));
+    gl.uniform3f(u.uBg,6/255,2/255,3/255);
+    el.insertBefore(cv,el.firstChild);ok=true;
+  }catch(e){ok=false;if(cv)cv.remove()}
+  return ok;
+}
+const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+function frame(now){
+  raf=0;if(!run)return;
+  const e=(now-t0)/1000,k=.5*Math.min(devicePixelRatio||1,2),w=Math.max(2,innerWidth*k|0),h=Math.max(2,innerHeight*k|0);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}
+  let c,en;
+  if(kind==='warn'){c=[1,.22,.2];en=.55+.45*Math.pow(Math.abs(Math.sin(e*2.2)),4)}   // a slow, anxious heartbeat
+  else{const m=sm((e-.7)/2.6);c=[1-.55*m,.58-.13*m,0+.5*m];en=Math.max(.3,.95-.65*m)}  // fire, then ash
+  gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform1f(u.uT,e*.9);gl.uniform1f(u.uE,en);gl.uniform3f(u.uC,c[0],c[1],c[2]);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches||e<.2)raf=requestAnimationFrame(frame);
+}
+fxBg={
+  start(k){if(!init())return;kind=k;run=true;t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)},
+  stop(){run=false;cancelAnimationFrame(raf);raf=0}
+};
 })();
 </script>
 <script>
